@@ -6,12 +6,14 @@
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "start": "node dist/index.js",
-    "dev": "concurrently \"npm run api-gateway\" \"npm run docService\" \"npm run queryService\" \"npm run schemaService\"",
+    "dev": "npm run registry-init & concurrently \"npm run api-gateway\" \"npm run doc-service\" \"npm run query-service\" \"npm run schema-service\"",
     "api-gateway": "ts-node src/index.ts",
-    "docService": "ts-node src/docService.ts",
-    "queryService": "ts-node src/queryService.ts",
-    "schemaService": "ts-node src/schemaService.ts",
-    "start-redis": "docker run -d --name redis-dev -p 6379:6379 redis:7",
+    "doc-service": "ts-node src/docService.ts",
+    "query-service": "ts-node src/queryService.ts",
+    "schema-service": "ts-node src/schemaService.ts",
+    "delete-prev-registry": "docker rm -f redis-service-registry || true",
+    "new-registry": "docker run -d --name redis-service-registry -p 6379:6379 -p 8001:8001 redis:7",
+    "registry-init": "npm run delete-prev-registry & npm run new-registry && echo \nService Registry Cache Initialized (Redis)",
     "build": "tsc"
   },
   "repository": {

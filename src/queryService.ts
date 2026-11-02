@@ -1,6 +1,6 @@
 import express, { Request, Response } from 'express';
 import { QUERY_SERVICE_NAME } from './Constants';
-import ServiceRegistry from './serviceRegistry';
+import { registerService } from './serviceRegistry';
 const app = express();
 const port = 3001;
 
@@ -12,4 +12,4 @@ app.get('/query', (req: Request, res: Response) => {
 app.listen(port, () => {
  console.log(`Query Service running at http://localhost:${port}`);
 });
-ServiceRegistry.getInstance().registerService(QUERY_SERVICE_NAME, port);
+registerService(QUERY_SERVICE_NAME, port);

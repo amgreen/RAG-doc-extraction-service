@@ -1,6 +1,6 @@
 import express, { Request, Response } from 'express';
 import { JOB_TRACKER_SERVICE_NAME } from './Constants';
-import ServiceRegistry from './serviceRegistry';
+import { registerService } from './serviceRegistry';
 const app = express();
 const port = 3005;
 
@@ -12,4 +12,4 @@ app.get('/jobs', (req: Request, res: Response) => {
 app.listen(port, () => {
  console.log(`Job Tracker Service running at http://localhost:${port}`);
 });
-ServiceRegistry.getInstance().registerService(JOB_TRACKER_SERVICE_NAME, port);
+registerService(JOB_TRACKER_SERVICE_NAME, port);

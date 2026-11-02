@@ -2,50 +2,40 @@
 import { RedisClientType } from '@redis/client';
 import { createClient } from 'redis';
 
+// Service Registry maps from: service name -to-> ip/port.
 
-export default class ServiceRegistry {
-    private static _instance: ServiceRegistry;
-    private registry: RedisClientType;
-    private constructor(){
-        // service name -> ip
-        console.log('serviceRegistryInit');
-        this.registry = createClient({
+function registryEndpoint() : RedisClientType {
+        const client : RedisClientType = createClient({
         socket: {
             host: 'localhost',
             port: 6379
         }
         });
-        this.registry.on('error', (err) => console.error('Redis Client Error', err));
+        client.on('error', (err) => console.error('Redis Client Error', err));
+        return client;
     }
+        
+export async function registerService(serviceName: string, port: number, ip: string = "127.0.0.1") : Promise<undefined> {
+    const registry = registryEndpoint();
+    await registry.connect();
+    await registry.set(serviceName, `${ip}:${port}`);
+    await registry.quit();
+    console.log(`${serviceName} registered`);
+}
 
-    static getInstance() {
-        if (this._instance) {
-            return this._instance;
-        }
-
-        this._instance = new ServiceRegistry();
-        return this._instance;
-    }
-
-    public async registerService(serviceName: string, port: number, ip: string = "127.0.0.1") : Promise<undefined> {
-        console.log(`${serviceName} registered`);
-        await this.registry.connect();
-        await this.registry.set(serviceName, `${ip}:${port}`);
-        await this.registry.quit();
-    }
-
-    public async discoverService(serviceName: string) : Promise<string |undefined> {
-            await this.registry.connect();
-            const service = await this.registry.get(serviceName)
-            await this.registry.quit();
-        if (service == null){
-            console.log(`${serviceName} not found`);
-            return;
-        }else{
-            return service;
-        }
+export async function discoverService(serviceName: string) : Promise<string |undefined> {
+    const registry = registryEndpoint();
+    await registry.connect();
+    const service = await registry.get(serviceName)
+    await registry.quit();
+    if (service == null){
+        console.log(`${serviceName} not found`);
+        return;
+    }else{
+        return service;
     }
 }
+
 
 
 

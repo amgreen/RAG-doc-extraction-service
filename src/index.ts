@@ -1,6 +1,6 @@
 // src/index.ts
 import express, { Request, Response } from 'express';
-import ServiceRegistry from './serviceRegistry';
+import { discoverService } from './serviceRegistry';
 import { DOC_DELETION_SERVICE_NAME, DOC_SERVICE_NAME, JOB_TRACKER_SERVICE_NAME, QUERY_SERVICE_NAME, SCHEMA_SERVICE_NAME } from './Constants';
 const app = express();
 const port = 3000;
@@ -16,7 +16,7 @@ app.get('/', (req: Request, res: Response) => {
 });
 
 async function forward(serviceName: string, req: Request, res: Response){
-    const serviceEndpoint = ServiceRegistry.getInstance().discoverService(serviceName); // check health of service before each request.
+    const serviceEndpoint = discoverService(serviceName); // check health of service before each request.
     if(serviceEndpoint == undefined){
         res.status(502).json({ error: "Service not in registry" });
         return;
