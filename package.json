@@ -1,0 +1,42 @@
+{
+  "name": "doc-extraction-service-assignment",
+  "version": "1.0.0",
+  "description": "Build a service that ingests documents and turns them into structured, queryable knowledge. The system should support multiple kinds of documents and allow types and structured outputs to be defined ahead of time rather than hard-coded into the application.",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "node dist/index.js",
+    "dev": "concurrently \"npm run api-gateway\" \"npm run docService\" \"npm run queryService\" \"npm run schemaService\"",
+    "api-gateway": "ts-node src/index.ts",
+    "docService": "ts-node src/docService.ts",
+    "queryService": "ts-node src/queryService.ts",
+    "schemaService": "ts-node src/schemaService.ts",
+    "start-redis": "docker run -d --name redis-dev -p 6379:6379 redis:7",
+    "build": "tsc"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/amgreen/doc-extraction-service-assignment.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/amgreen/doc-extraction-service-assignment/issues"
+  },
+  "homepage": "https://github.com/amgreen/doc-extraction-service-assignment#readme",
+  "dependencies": {
+    "concurrently": "^10.0.6",
+    "express": "^5.3.0",
+    "pg": "^8.23.1",
+    "redis": "^6.3.1"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/node": "^26.6.6",
+    "nodemon": "^3.1.14",
+    "ts-node": "^10.9.2",
+    "typescript": "^6.0.3"
+  }
+}

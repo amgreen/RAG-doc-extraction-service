@@ -1,0 +1,27 @@
+
+curl --location 'http://localhost:3000/calc' \
+  --silent \
+  --header 'Content-Type: application/json' \
+  --data '{ "msg": 123456 }'
+
+
+--location or -X POST specifies the HTTP method (POST).
+
+--header 'Content-Type: application/json' sets the MIME type.
+
+--data '{ "msg": 123456 }' sends the JSON payload.
+
+--silent suppresses extra output.
+
+GET:
+curl http://localhost:3000/health
+
+POST form data:
+curl --location 'http://localhost:3000/submit' \
+  --header 'Content-Type: application/x-www-form-urlencoded' \
+  --data 'name=John&age=30'
+
+Send JSON with -d:
+curl -X POST http://localhost:3000/api/data \
+  -H "Content-Type: application/json" \
+  -d '{"key":"value"}'

@@ -1,0 +1,13 @@
+# Dependency directories
+node_modules/
+
+# Environment File
+.env
+
+# Logs
+logs
+*.log
+
+# Misc
+misc/
+notes.md
