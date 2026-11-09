@@ -7,10 +7,10 @@ export enum JobStatus {
     Failed
 }
 
-export default class Job<T> {
+export default class Job {
     status: JobStatus;
     id: string;
-    result: T | undefined;
+    result: object | undefined;
     constructor(){
         this.status = JobStatus.None;
         this.id = randomUUID();

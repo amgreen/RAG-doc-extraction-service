@@ -1,15 +1,23 @@
 import express, { Request, Response } from 'express';
-import { DOC_DELETION_SERVICE_NAME } from './Constants';
+import { DOC_DELETION_SERVICE_NAME } from './utils/Constants';
 import { registerService } from './serviceRegistry';
+import { ParsedQs } from 'qs';
 const app = express();
 const port = 3003;
 
 app.use(express.json());
-app.get('/delete', (req: Request, res: Response) => {
- res.send('document deletion operation recieved');
-});
+
+app.delete("/doc", (req, res) => removeDoc(req, res)); // DeleteDoc
+// RemoveDoc( docId ) -> jobId 
+
+function removeDoc(req: Request, res: Response): undefined {
+     res.send('document deletion operation recieved');
+
+}
 
 app.listen(port, () => {
  console.log(`Doc Deletion Service running at http://localhost:${port}`);
 });
 registerService(DOC_DELETION_SERVICE_NAME, port);
+
+

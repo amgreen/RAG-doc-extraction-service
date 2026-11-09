@@ -4,5 +4,7 @@ The system should support multiple kinds of documents and allow types and struct
 
 # Set-up
 
-ensure you have Docker installed (the engine, such as Docker Desktop, in order to run docker commands / use redis. on windows may require wsl to be installed as well)
+ensure you have Docker installed (the engine, such as Docker Desktop, in order to run docker commands / use redis. on windows may require wsl to be installed as well. + PostgreSql)
+
+(TODO: eventually use docker compose)
 

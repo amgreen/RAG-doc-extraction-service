@@ -1,5 +1,5 @@
 import express, { Request, Response } from 'express';
-import { SCHEMA_SERVICE_NAME } from './Constants';
+import { SCHEMA_SERVICE_NAME } from './utils/Constants';
 import { registerService } from './serviceRegistry';
 const app = express();
 const port = 3004;

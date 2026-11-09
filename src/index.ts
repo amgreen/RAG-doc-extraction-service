@@ -1,7 +1,7 @@
 // src/index.ts
 import express, { Request, Response } from 'express';
 import { discoverService } from './serviceRegistry';
-import { DOC_DELETION_SERVICE_NAME, DOC_SERVICE_NAME, JOB_TRACKER_SERVICE_NAME, QUERY_SERVICE_NAME, SCHEMA_SERVICE_NAME } from './Constants';
+import { DOC_DELETION_SERVICE_NAME, DOC_SERVICE_NAME, JOB_TRACKER_SERVICE_NAME, QUERY_SERVICE_NAME, SCHEMA_SERVICE_NAME } from './utils/Constants';
 const app = express();
 const port = 3000;
 
@@ -50,11 +50,18 @@ async function forward(serviceName: string, req: Request, res: Response){
 app.put("/schemas", (req, res) => forward(SCHEMA_SERVICE_NAME, req, res)); // UpdateSchema / (NewSchema)
 app.get("/schemas", (req, res) => forward(SCHEMA_SERVICE_NAME, req, res)); // GetSchema
 app.delete("/schemas", (req, res) => forward(SCHEMA_SERVICE_NAME, req, res)); // DeleteSchema
+// UploadOutputSchema ( schema: file url / string ) -> jobId
+// GetOutputSchema( docType: string ) -> string or file url
+// DeleteOutputSchema( docType: string ) -> jobId
 
 // Doc Service / Doc Deletion Service
 app.post("/doc", (req, res) => forward(DOC_SERVICE_NAME, req, res)); // UploadDoc / (NewDoc)
 app.get("/doc", (req, res) => forward(DOC_SERVICE_NAME, req, res)); // GetDoc
 app.delete("/doc", (req, res) => forward(DOC_DELETION_SERVICE_NAME, req, res)); // DeleteDoc
+// UploadDoc( file url ) -> jobId / docId
+// RemoveDoc( docId ) -> jobId 
+// Query( prompt ) -> jobId / answer
+
 
 // Query Service
 app.get("/query", (req, res) => forward(QUERY_SERVICE_NAME, req, res)); // GetQuery
@@ -62,15 +69,6 @@ app.get("/query", (req, res) => forward(QUERY_SERVICE_NAME, req, res)); // GetQu
 // Job Tracker Service
 app.get("/jobs", (req, res) => forward(JOB_TRACKER_SERVICE_NAME, req, res)); // GetJob
 
-
-
-// UploadOutputSchema ( schema: file url / string ) -> jobId
-// GetOutputSchema( docType: string ) -> string or file url
-// DeleteOutputSchema( docType: string ) -> jobId
-
-// UploadDoc( file url ) -> jobId / docId
-// RemoveDoc( docId ) -> jobId 
-// Query( prompt ) -> jobId / answer
 
 // Start the server
 app.listen(port, () => {

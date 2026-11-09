@@ -64,6 +64,14 @@ function downloadFileStream(key: string) {
   return fs.createReadStream(filePath);
 }
 
+/**
+ * Generate a new presigned url for users to upload their files through.
+ * @param durationValid in seconds
+ */
+export function generatePresignedUrl(durationValid: number = 10){
+  return "./mockBlobStorage/files/";
+}
+
 app.get('/', (req: Request, res: Response) => {
  res.send('cdn get file request recieved');
 });
