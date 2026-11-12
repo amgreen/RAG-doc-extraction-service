@@ -18,6 +18,9 @@ export default class DocChunkQueue implements IMessageQueue<TextChunk>{
         if(chunk.docId){
             message.docId = chunk.docId;
         }
+        if(chunk.hash){
+            message.hash = chunk.hash;
+        }
         await this.endpoint.connect();
         const messageId = await this.endpoint.xAdd("chunks", "*", message);
         await this.endpoint.quit();

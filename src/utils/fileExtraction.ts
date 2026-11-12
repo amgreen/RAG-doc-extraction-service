@@ -7,6 +7,7 @@ export type TextChunk = {
   page?: number;
   sheet?: string;
   docId?: string;
+  hash?: string; //TODO: of string or includes docID/page?
 };
 
 const TARGET_CHUNK_SIZE = 64 * 1024; // 64 KB

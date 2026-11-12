@@ -66,7 +66,7 @@ async function chunkDocument(docId: string): Promise<void> {
     for await (let chunk of docStream){
         chunk.docId = docId;
         const itemAddedId = await docChunksMessageQueue.add(chunk);
-        console.log(itemAddedId + ":  " + chunk.text.substring(0,50));
+        console.log(itemAddedId + " chunk created:  " + chunk.text.substring(0,50));
         
         fake_limit -= 1;
         if(fake_limit == 0){

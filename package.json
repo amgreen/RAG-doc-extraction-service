@@ -6,7 +6,7 @@
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "start": "node dist/index.js",
-    "dev": "npm run registry-init & npm run postgres-init & concurrently \"npm run api-gateway\" \"npm run doc-service\" \"npm run query-service\" \"npm run schema-service\"",
+    "dev": "npm run registry-init & npm run postgres-init & concurrently \"npm run api-gateway\" \"npm run doc-service\" \"npm run query-service\" \"npm run schema-service\" \"npm run workers\"",
     "api-gateway": "ts-node src/index.ts",
     "doc-service": "ts-node src/docService.ts",
     "query-service": "ts-node src/queryService.ts",
@@ -17,6 +17,7 @@
     "delete-prev-postgres": "docker rm -f local-postgres || true",
     "new-postgres-db": "docker run --name local-postgres -e POSTGRES_USER=testuser -e POSTGRES_PASSWORD=test -e POSTGRES_DB=doc-extraction-db -p 5432:5432 -v pgdata:/var/lib/postgresql/data -d postgres:17",
     "postgres-init": "npm run delete-prev-postgres & npm run new-postgres-db && echo \nPostgres local DB Initialized",
+    "workers": "tsx src/workers/knowledgeIntegrationWorker.ts worker-1",
     "build": "tsc"
   },
   "repository": {
@@ -42,6 +43,7 @@
     "@types/node": "^26.6.6",
     "nodemon": "^3.1.14",
     "ts-node": "^10.9.2",
+    "tsx": "^4.23.15",
     "typescript": "^6.0.3"
   }
 }
