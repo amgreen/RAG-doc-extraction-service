@@ -1,6 +1,7 @@
 import DocChunkQueue from "../messageQueues/docChunksQueue";
 import { TextChunk } from "../utils/fileExtraction";
 import { IMessageQueue } from "../messageQueues/IMessageQueue";
+import { Schema } from "../types/ISchema";
 
 // Call via:
 // node src/workers/knowledgeIntegrationWorker.ts worker-n
@@ -75,8 +76,30 @@ async function processJob(data: Record<string, string>) {
   // for vectorDB:
   //  classify chunk, doc type label
   //  create structured output from text chunk (based on doc type)
-  //  create embeddings from struct output
+  //  create embeddings from struct output (actually already handled by pinecone)
   // add to vector db
+  // These could each be their own worker phase if scale was an issue.
+  const docType : string = await determineDocType(data);
+  const schema = await getSchemaFromType(docType);
+  const structOut = await createStructuredOutput(schema, data);
+  const result = await uploadToKnowledgeBank(structOut);
+}
+
+async function determineDocType(data: Record<string, string>): Promise<string> {
+  return "default"; // jev
+}
+
+async function getSchemaFromType(docType: string): Promise<Schema> {
+  // fetch from schema service
+  return {docType:"", description:"", fields:{}};
+}
+
+async function createStructuredOutput(schema: Schema, data: Record<string, string>): Promise<Record<string, string>> {
+  return {keyThing: "pairThing"};
+}
+
+async function uploadToKnowledgeBank(structuredOutput: Record<string, string>): Promise<string> {
+  return "result";
 }
 
 /**
@@ -98,4 +121,6 @@ function handleShutdowns(){
 
 handleShutdowns();
 main();
+
+
 
