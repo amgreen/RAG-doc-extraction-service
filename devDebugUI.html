@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="en">
+<!-- GENERATED WITH AI -->
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Doc Service · API Debug</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif;
+      background: #0c1018;
+      color: #e9edf5
+    }
+
+    * {
+      box-sizing: border-box
+    }
+
+    body {
+      margin: 0;
+      padding: 28px
+    }
+
+    main {
+      max-width: 680px;
+      margin: auto
+    }
+
+    .top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 22px
+    }
+
+    h1 {
+      font-size: 18px;
+      letter-spacing: -.5px;
+      margin: 0
+    }
+
+    small,
+    .muted {
+      color: #8d99ae;
+      font-size: 12px
+    }
+
+    .pill {
+      border: 1px solid #334255;
+      border-radius: 100px;
+      padding: 5px 10px;
+      font-size: 11px;
+      color: #a9b8cd
+    }
+
+    .panel {
+      background: #141c29;
+      border: 1px solid #2a3547;
+      border-radius: 15px;
+      padding: 17px;
+      margin: 12px 0;
+      box-shadow: 0 6px 24px #0002
+    }
+
+    .panelhead {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 15px
+    }
+
+    .panel h2 {
+      font-size: 14px;
+      margin: 0
+    }
+
+    .method {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: .6px;
+      color: #7ed8b5;
+      background: #153a32;
+      padding: 5px 7px;
+      border-radius: 5px
+    }
+
+    label {
+      display: block;
+      color: #9caac0;
+      font-size: 11px;
+      margin-bottom: 6px
+    }
+
+    input {
+      width: 100%;
+      background: #0e1520;
+      color: #f0f4fb;
+      border: 1px solid #303e51;
+      border-radius: 8px;
+      padding: 10px 11px;
+      font: 12px ui-monospace, SFMono-Regular, Consolas, monospace;
+      outline: none
+    }
+
+    input:focus {
+      border-color: #7e92e9
+    }
+
+    .fields {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px
+    }
+
+    .field {
+      min-width: 0
+    }
+
+    .url {
+      margin-bottom: 13px
+    }
+
+    button {
+      background: #7e91f4;
+      border: 0;
+      border-radius: 8px;
+      color: #0b1020;
+      padding: 10px 14px;
+      font-weight: 750;
+      cursor: pointer;
+      font-size: 12px
+    }
+
+    button:hover {
+      background: #9baaff
+    }
+
+    button:disabled {
+      opacity: .5;
+      cursor: wait
+    }
+
+    .actions {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 14px
+    }
+
+    .console {
+      background: #080d15;
+      border: 1px solid #2a3547;
+      border-radius: 13px;
+      overflow: hidden;
+      margin-top: 18px
+    }
+
+    .consolebar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      border-bottom: 1px solid #253042
+    }
+
+    .consolebar strong {
+      font-size: 12px
+    }
+
+    .clear {
+      background: transparent;
+      color: #a8b5c9;
+      padding: 4px 7px;
+      font-weight: 500
+    }
+
+    pre {
+      margin: 0;
+      padding: 16px;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      font: 12px/1.7 ui-monospace, SFMono-Regular, Consolas, monospace;
+      max-height: 320px;
+      overflow: auto;
+      color: #b8c8e1
+    }
+
+    .details {
+      margin-top: 12px;
+      border-top: 1px solid #2a3547;
+      padding-top: 10px
+    }
+
+    .details summary {
+      cursor: pointer;
+      color: #9caac0;
+      font-size: 12px;
+      user-select: none
+    }
+
+    .details summary:hover {
+      color: #e9edf5
+    }
+
+    .details[open] summary {
+      margin-bottom: 13px
+    }
+
+    .hint {
+      font-size: 11px;
+      color: #8391a7;
+      margin-top: 14px;
+      line-height: 1.6
+    }
+
+    .success {
+      color: #75d6ae
+    }
+
+    .error {
+      color: #ff8c97
+    }
+
+    @media(max-width:500px) {
+      body {
+        padding: 16px
+      }
+
+      .fields {
+        grid-template-columns: 1fr
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main>
+    <div class="top">
+      <div>
+        <h1>Doc Service <span style="color:#8391a7;font-weight:400">/ API Debug</span></h1><small>Local endpoint
+          testing</small>
+      </div><span class="pill">DEV TOOLS</span>
+    </div>
+    <div id="requestPanels"></div>
+    <div class="console">
+      <div class="consolebar"><strong>Response console</strong><button class="clear" id="clear">Clear</button></div>
+      <pre id="output">Ready. Send a request to see its response.</pre>
+    </div>
+    <p class="hint">Requests run directly from your browser. Your API must allow this page's origin through CORS. For
+      local testing, serving this file via HTTP (rather than opening it as file://) is recommended.</p>
+  </main>
+  <script>
+    // Add a new entry here; the UI and request handler are generated automatically.
+    const REQUESTS = [
+      {
+        id: 'upload-doc',
+        title: 'Upload document metadata',
+        method: 'POST',
+        url: 'http://localhost:3000/doc',
+        fields: [
+          { name: 'fileSize', type: 'number', value: 32, min: 0 },
+          { name: 'fileExt', type: 'text', value: 'txt' },
+        ],
+      },
+      {
+        id: 'create-schema',
+        title: 'Create schema',
+        method: 'POST',
+        url: 'http://localhost:3000/schemas',
+        fields: [
+          { name: 'docType', type: 'text', value: 'new2' },
+          { name: 'description', type: 'text', value: 'yolo' },
+        ],
+      },
+      // Example:
+      // {
+      //   id: 'delete-schema', title: 'Delete schema', method: 'DELETE',
+      //   url: 'http://localhost:3004/schemas/{id}',
+      //   fields: [{ name: 'id', type: 'number', value: 1, in: 'path' }],
+      // },
+    ];
+
+    const $ = id => document.getElementById(id);
+    const entries = [];
+
+    function element(tag, className, text) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text !== undefined) node.textContent = text;
+      return node;
+    }
+
+    function renderRequest(config) {
+      const panel = element('section', 'panel');
+      const head = element('div', 'panelhead');
+      head.append(element('h2', '', config.title), element('span', 'method', config.method.toUpperCase()));
+      panel.append(head);
+
+      const details = element('details', 'details'); // collapsed by default
+      details.append(element('summary', '', 'Action details'));
+      const urlWrap = element('div', 'url');
+      const urlLabel = element('label', '', 'Endpoint');
+      const urlInput = element('input');
+      urlInput.value = config.url;
+      urlLabel.htmlFor = `url-${config.id}`;
+      urlInput.id = urlLabel.htmlFor;
+      urlWrap.append(urlLabel, urlInput);
+      details.append(urlWrap);
+
+      const fieldsWrap = element('div', 'fields');
+      const inputs = new Map();
+      for (const field of config.fields ?? []) {
+        const wrap = element('div', 'field');
+        const label = element('label', '', field.name);
+        const input = element('input');
+        input.id = `${config.id}-${field.name}`;
+        input.type = field.type ?? 'text';
+        input.value = field.value ?? '';
+        if (field.min !== undefined) input.min = field.min;
+        if (field.max !== undefined) input.max = field.max;
+        label.htmlFor = input.id;
+        wrap.append(label, input);
+        fieldsWrap.append(wrap);
+        inputs.set(field.name, input);
+      }
+      details.append(fieldsWrap);
+      panel.append(details);
+
+      const actions = element('div', 'actions');
+      const button = element('button', '', 'Send request ↗');
+      button.type = 'button';
+      button.addEventListener('click', () => sendRequest(config, urlInput.value.trim(), inputs, button));
+      actions.append(button);
+      panel.append(actions);
+      return panel;
+    }
+
+    function getRequest(config, url, inputs) {
+      const body = {};
+      const query = new URL(url);
+      for (const field of config.fields ?? []) {
+        const input = inputs.get(field.name);
+        const value = field.type === 'number' ? Number(input.value) : input.value;
+        if (field.in === 'path') {
+          query.pathname = query.pathname.replace(`{${field.name}}`, encodeURIComponent(String(value)));
+        } else if (field.in === 'query') {
+          query.searchParams.set(field.name, String(value));
+        } else {
+          body[field.name] = value;
+        }
+      }
+      const method = config.method.toUpperCase();
+      const hasBody = !['GET', 'HEAD'].includes(method) && Object.keys(body).length > 0;
+      return {
+        url: query.toString(),
+        options: {
+          method,
+          ...(hasBody ? { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {}),
+        },
+        body: hasBody ? body : null,
+      };
+    }
+
+    function log(message, kind = '') {
+      entries.unshift({ message, kind });
+      $('output').textContent = entries.map(e => e.message).join('\n\n' + '─'.repeat(46) + '\n\n');
+      $('output').className = kind;
+    }
+
+    async function sendRequest(config, url, inputs, button) {
+      button.disabled = true;
+      const started = performance.now();
+      const method = config.method.toUpperCase();
+      let target = url;
+      let requestBody = null;
+      try {
+        const request = getRequest(config, url, inputs);
+        target = request.url;
+        requestBody = request.body;
+        const response = await fetch(request.url, request.options);
+        const raw = await response.text();
+        let result;
+        try { result = JSON.stringify(JSON.parse(raw), null, 2); }
+        catch { result = raw || '(empty response)'; }
+        log(`${response.ok ? '✓' : '✕'} ${method} ${target}\nStatus: ${response.status} ${response.statusText} · ${Math.round(performance.now() - started)}ms\nRequest: ${JSON.stringify(requestBody)}\n\n${result}`, response.ok ? 'success' : 'error');
+      } catch (error) {
+        log(`✕ ${method} ${target}\nRequest: ${JSON.stringify(requestBody)}\n\n${error.message}\n\nCheck that the service is running and CORS is enabled.`, 'error');
+      } finally {
+        button.disabled = false;
+      }
+    }
+
+    for (const config of REQUESTS) $('requestPanels').append(renderRequest(config));
+    $('clear').onclick = () => {
+      entries.length = 0;
+      $('output').textContent = 'Console cleared.';
+      $('output').className = '';
+    };
+  </script>
+</body>
+
+</html>

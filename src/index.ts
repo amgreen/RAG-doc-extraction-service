@@ -1,10 +1,12 @@
 // src/index.ts
 import express, { Request, Response } from 'express';
 import { rateLimit } from "express-rate-limit";
+import cors from "cors";
 import { discoverService } from './serviceRegistry';
 import { DOC_DELETION_SERVICE_NAME, DOC_SERVICE_NAME, JOB_TRACKER_SERVICE_NAME, QUERY_SERVICE_NAME, SCHEMA_SERVICE_NAME } from './utils/Constants';
 const app = express();
 const port = 3000;
+const DEV_MODE = true;
 
 const limiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 1 minute
@@ -17,6 +19,10 @@ const limiter = rateLimit({
 // Apply before routing to microservices
 app.use(limiter);
 
+if (DEV_MODE) {
+  app.use(cors());
+}
+
 // Middleware to parse JSON
 app.use(express.json());
 
@@ -24,35 +30,36 @@ app.use(express.json());
 
 // Define a route
 app.get('/', (req: Request, res: Response) => {
- res.send('API Gateway: Welcome to [Your Company\'s] Knowledge Bank!');
+  res.send('API Gateway: Welcome to [Your Company\'s] Knowledge Bank!');
 });
 
-async function forward(serviceName: string, req: Request, res: Response){
-    const serviceEndpoint = discoverService(serviceName); // check health of service before each request.
-    if(serviceEndpoint == undefined){
-        res.status(502).json({ error: "Service not in registry" });
-        return;
-    }
-     try {
-        const response = await fetch(
-            `${serviceEndpoint}${req.originalUrl}`,
-            {
-                method: req.method,
-                headers: {
-                "Content-Type": "application/json",
-                "Idempotency-Key": req.get("Idempotency-Key") || ""
-                },
-                body: ["GET", "HEAD"].includes(req.method)
-                ? undefined
-                : JSON.stringify(req.body),
-                signal: AbortSignal.timeout(5000)
-            });
+async function forward(serviceName: string, req: Request, res: Response) {
+  const serviceEndpoint = await discoverService(serviceName); // check health of service before each request.
+  console.log(serviceEndpoint);
+  if (serviceEndpoint == undefined) {
+    res.status(502).json({ error: "Service not in registry" });
+    return;
+  }
+  try {
+    const response = await fetch(
+      `${serviceEndpoint}${req.originalUrl}`,
+      {
+        method: req.method,
+        headers: {
+          "Content-Type": "application/json",
+          "Idempotency-Key": req.get("Idempotency-Key") || ""
+        },
+        body: ["GET", "HEAD"].includes(req.method)
+          ? undefined
+          : JSON.stringify(req.body),
+        signal: AbortSignal.timeout(5000)
+      });
 
     const data = await response.text();
     res.status(response.status).send(data);
 
   } catch (err) {
-    res.status(502).json({ error: "Service unavailable" });
+    res.status(502).json({ error: "Service unavailable" + err });
   }
 }
 
@@ -85,5 +92,5 @@ app.get("/jobs", (req, res) => forward(JOB_TRACKER_SERVICE_NAME, req, res)); // 
 
 // Start the server
 app.listen(port, () => {
- console.log(`Server running at http://localhost:${port}`);
+  console.log(`Server running at http://localhost:${port}`);
 });
