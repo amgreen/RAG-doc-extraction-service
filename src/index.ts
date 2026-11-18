@@ -66,15 +66,7 @@ async function forward(serviceName: string, req: Request, res: Response) {
 // delegates incoming requests to other microservice flows here
 
 // Schema Service
-app.post("/schemas", (req, res) => forward(SCHEMA_SERVICE_NAME, req, res)); // New Schema
-app.put("/schemas", (req, res) => forward(SCHEMA_SERVICE_NAME, req, res)); // Update Schema
-app.get("/schemas", (req, res) => forward(SCHEMA_SERVICE_NAME, req, res)); // Get Schema
-app.get("/schemas", (req, res) => forward(SCHEMA_SERVICE_NAME, req, res)); // Get Schema Id
-app.delete("/schemas", (req, res) => forward(SCHEMA_SERVICE_NAME, req, res)); // Delete Schema
-
-app.post("/schemas/:id", (req, res) => forward(SCHEMA_SERVICE_NAME, req, res)); // New Schema Prop
-app.put("/schemas/:id", (req, res) => forward(SCHEMA_SERVICE_NAME, req, res)); // Update Schema Prop
-app.delete("/schemas/:id", (req, res) => forward(SCHEMA_SERVICE_NAME, req, res)); // Delete Schema Prop
+app.use("/schemas", (req, res) => forward(SCHEMA_SERVICE_NAME, req, res));
 
 
 // Doc Service / Doc Deletion Service
@@ -84,10 +76,10 @@ app.delete("/doc", (req, res) => forward(DOC_DELETION_SERVICE_NAME, req, res)); 
 
 
 // Query Service
-app.get("/query", (req, res) => forward(QUERY_SERVICE_NAME, req, res)); // Get Query
+app.use("/query", (req, res) => forward(QUERY_SERVICE_NAME, req, res)); // Get Query
 
 // Job Tracker Service
-app.get("/jobs", (req, res) => forward(JOB_TRACKER_SERVICE_NAME, req, res)); // Get Job
+app.use("/jobs", (req, res) => forward(JOB_TRACKER_SERVICE_NAME, req, res)); // Get Job
 
 
 // Start the server

@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-<!-- GENERATED WITH AI -->
+<!-- MODIFIED FROM AI GENERATION -->
 
 <head>
   <meta charset="utf-8">
@@ -24,7 +24,7 @@
     }
 
     main {
-      max-width: 680px;
+      max-width: 900px;
       margin: auto
     }
 
@@ -55,12 +55,19 @@
       color: #a9b8cd
     }
 
+    #requestPanels {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
+      gap: 12px;
+      align-items: start;
+    }
+
     .panel {
       background: #141c29;
       border: 1px solid #2a3547;
       border-radius: 15px;
-      padding: 17px;
-      margin: 12px 0;
+      padding: 13px;
+      margin: 0;
       box-shadow: 0 6px 24px #0002
     }
 
@@ -68,11 +75,11 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 15px
+      margin-bottom: 10px
     }
 
     .panel h2 {
-      font-size: 14px;
+      font-size: 12px;
       margin: 0
     }
 
@@ -110,7 +117,7 @@
 
     .fields {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: 1fr;
       gap: 12px
     }
 
@@ -143,9 +150,15 @@
     }
 
     .actions {
-      display: flex;
       justify-content: flex-end;
-      margin-top: 14px
+      margin-top: 14px;
+      justify-content: stretch;
+      margin-top: 12px;
+    }
+
+    .actions button {
+      width: 100%;
+      padding: 9px 6px;
     }
 
     .console {
@@ -187,7 +200,7 @@
     }
 
     .details {
-      margin-top: 12px;
+      margin-top: 10px;
       border-top: 1px solid #2a3547;
       padding-top: 10px
     }
@@ -223,8 +236,8 @@
     }
 
     @media(max-width:500px) {
-      body {
-        padding: 16px
+      #requestPanels {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
       }
 
       .fields {
@@ -248,7 +261,7 @@
       <pre id="output">Ready. Send a request to see its response.</pre>
     </div>
     <p class="hint">Requests run directly from your browser. Your API must allow this page's origin through CORS. For
-      local testing, serving this file via HTTP (rather than opening it as file://) is recommended.</p>
+      local testing.</p>
   </main>
   <script>
     // Add a new entry here; the UI and request handler are generated automatically.
@@ -273,6 +286,56 @@
           { name: 'description', type: 'text', value: 'yolo' },
         ],
       },
+      {
+        id: 'update-schema',
+        title: 'Update schema',
+        method: 'PUT',
+        url: 'http://localhost:3000/schemas/2',
+        fields: [
+          { name: 'docType', type: 'text', value: 'new3' },
+          { name: 'description', type: 'text', value: 'yolo2' },
+        ],
+      },
+      {
+        id: 'get-schema',
+        title: 'Get schema',
+        method: 'GET',
+        url: 'http://localhost:3000/schemas/2',
+        fields: [],
+      },
+      {
+        id: 'delete-schema',
+        title: 'Delete schema',
+        method: 'DELETE',
+        url: 'http://localhost:3000/schemas/2',
+        fields: [],
+      },
+      {
+        id: 'create-schema-prop',
+        title: 'Create schema property',
+        method: 'POST',
+        url: 'http://localhost:3000/schemas/2',
+        fields: [
+          { name: 'propertyName', type: 'text', value: 'talkers' },
+          { name: 'propertyDescription', type: 'text', value: 'a list of who talked during this meeting' },
+        ],
+      },
+      {
+        id: 'update-schema-prop',
+        title: 'Update schema property',
+        method: 'PUT',
+        url: 'http://localhost:3000/schemas/2/talkers',
+        fields: [
+          { name: 'propertyDescription', type: 'text', value: 'updated desc' },
+        ],
+      },
+      {
+        id: 'delete-schema-prop',
+        title: 'Delete schema property',
+        method: 'DELETE',
+        url: 'http://localhost:3000/schemas/2/talkers',
+        fields: [],
+      },
       // Example:
       // {
       //   id: 'delete-schema', title: 'Delete schema', method: 'DELETE',
@@ -294,7 +357,16 @@
     function renderRequest(config) {
       const panel = element('section', 'panel');
       const head = element('div', 'panelhead');
-      head.append(element('h2', '', config.title), element('span', 'method', config.method.toUpperCase()));
+      const methodTag = element('span', 'method', config.method.toUpperCase());
+      head.append(element('h2', '', config.title), methodTag);
+      if (config.method.toUpperCase() === "DELETE") {
+        methodTag.style.backgroundColor = '#3a1515';
+        methodTag.style.color = '#d87e84';
+      }
+      if (config.method.toUpperCase() === "PUT") {
+        methodTag.style.backgroundColor = '#666600';
+        methodTag.style.color = '#e6e67f';
+      }
       panel.append(head);
 
       const details = element('details', 'details'); // collapsed by default
