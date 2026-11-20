@@ -6,7 +6,7 @@ import { generatePresignedUrl } from './mockBlobStorage/mockBlobStorage';
 import { createClient, RedisArgument, RedisClientType } from 'redis';
 import { IMessageQueue } from './messageQueues/IMessageQueue';
 import DocChunkQueue from './messageQueues/docChunksQueue';
-import { ensureDocMetadataTable, getDocChunksProcessed, getDocChunksTotal, incrementDocChunksTotal, newDocumentUploaded, startDocUploadedListener, updateDocStatus, updateDocType } from './utils/postgresCommon';
+import { ensureDocMetadataTable, getDocChunksProcessed, getDocChunksTotal, getDocFilepath, incrementDocChunksTotal, newDocumentUploaded, startDocUploadedListener, updateDocStatus, updateDocType } from './utils/postgresCommon';
 import { DocumentStatus } from './types/DocumentStatus';
 import { error } from 'console';
 const app = express();
@@ -33,8 +33,10 @@ app.get("/doc", (req, res) => getDoc(req, res)); // GetDoc
 
 // get a doc (once it's validated)
 
-function getDocUrl(docId: string) {
-    return "./src/sampleDocuments/mobyDick.txt";
+async function getDocUrl(docId: string): Promise<string> {
+    const fileLocation = await getDocFilepath(docId);
+    console.log("file location >>> " + fileLocation);
+    return String(fileLocation);
 }
 
 /**
@@ -56,8 +58,9 @@ function getUploadUrl(fileSize: number, fileExtension: string, res: Response): v
     // TODO: "generate" pre-signed url
     res.status(200).send(generatePresignedUrl());
 
+
     // TESTING
-    newDocumentUploaded('fakename', 'fakepath'); // move out of here
+    newDocumentUploaded('fakename', "./src/sampleDocuments/mobyDick.txt"); // move out of here
 }
 
 
@@ -66,7 +69,7 @@ function getUploadUrl(fileSize: number, fileExtension: string, res: Response): v
 // (The document is also normalized while streaming it.) 
 // TODO: this function is triggered by a new validated doc, or whenever this service scans and finds a doc ready to be processed
 async function chunkDocument(docId: string): Promise<void> {
-    const docUrl = getDocUrl(docId);
+    const docUrl = await getDocUrl(docId);
     const docStream = streamDocChunks(docUrl);
     let docType = undefined;
     let fake_limit = 3;
