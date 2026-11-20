@@ -1,13 +1,16 @@
-import { Pool, QueryResult } from 'pg';
+import { Client, Pool, QueryResult } from 'pg';
 import { DocumentStatus } from '../types/DocumentStatus';
 
-const connection = new Pool({
+const databaseConfig = {
     user: 'testuser',
     host: 'localhost',
     database: 'docs_db',
     password: 'test',
     port: 5432,
-});
+};
+
+const connection = new Pool(databaseConfig);
+const docUploadListener = new Client(databaseConfig);
 
 // In production, each of these databases / tables would exists on different host machines. 
 // For this prototype they are under the same postgres instance for convenience.
@@ -31,6 +34,31 @@ export async function ensureDocMetadataTable() {
         chunks_total INTEGER,
         chunks_processed INTEGER
     );`);
+
+    // Add event triggers
+    await connection.query(`
+        CREATE OR REPLACE FUNCTION notify_doc_uploaded()
+        RETURNS TRIGGER AS $$
+        BEGIN
+            PERFORM pg_notify(
+                'doc_uploaded',
+                json_build_object(
+                    'operation', TG_OP,
+                    'id', NEW.id
+                )::text
+            );
+
+            RETURN COALESCE(NEW, OLD);
+        END;
+        $$ LANGUAGE plpgsql;
+
+        DROP TRIGGER IF EXISTS doc_uploaded_trigger ON doc_metadata;
+
+        CREATE TRIGGER doc_uploaded_trigger
+        AFTER INSERT ON doc_metadata
+        FOR EACH ROW
+        EXECUTE FUNCTION notify_doc_uploaded();
+    `);
 }
 
 export async function newDocumentUploaded(filename: string, filepath: string): Promise<QueryResult> {
@@ -42,7 +70,7 @@ export async function newDocumentUploaded(filename: string, filepath: string): P
     );
 
     console.log(result.rows[0].filename + " uploaded.");
-    return result;
+    return result.rows[0];
 }
 
 async function updateDocMetadataField(docId: string, fieldName: string, value: string): Promise<QueryResult | undefined> {
@@ -108,6 +136,22 @@ export async function getDocChunksTotal(docId: string): Promise<QueryResult> {
 export async function getDocChunksProcessed(docId: string): Promise<QueryResult> {
     return await getDocMetadataField(docId, 'chunks_processed');
 }
+
+
+export async function startDocUploadedListener(doOnUploaded: (docId: string) => void) {
+    docUploadListener.connect();
+    docUploadListener.on("notification", (msg) => {
+        if (msg.channel === "doc_uploaded" && msg.payload) {
+            const event = JSON.parse(msg.payload);
+            console.log("Database event:", event);
+            doOnUploaded(event.id.toString());
+        }
+    });
+
+    await docUploadListener.query("LISTEN doc_uploaded");
+    console.log("listening for doc_uploaded events...");
+}
+
 
 
 //-------------------------SCHEMA--------------------------------------------

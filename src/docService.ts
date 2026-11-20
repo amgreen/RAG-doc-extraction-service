@@ -6,8 +6,9 @@ import { generatePresignedUrl } from './mockBlobStorage/mockBlobStorage';
 import { createClient, RedisArgument, RedisClientType } from 'redis';
 import { IMessageQueue } from './messageQueues/IMessageQueue';
 import DocChunkQueue from './messageQueues/docChunksQueue';
-import { ensureDocMetadataTable, getDocChunksProcessed, getDocChunksTotal, incrementDocChunksTotal, newDocumentUploaded, updateDocStatus, updateDocType } from './utils/postgresCommon';
+import { ensureDocMetadataTable, getDocChunksProcessed, getDocChunksTotal, incrementDocChunksTotal, newDocumentUploaded, startDocUploadedListener, updateDocStatus, updateDocType } from './utils/postgresCommon';
 import { DocumentStatus } from './types/DocumentStatus';
+import { error } from 'console';
 const app = express();
 const port = 3002;
 
@@ -16,6 +17,9 @@ const FILE_UPLOAD_MAX_SIZE = 64 * 1024 * 1024 * 1024; //GB
 // Adjacent components to this service:
 const docChunksMessageQueue: IMessageQueue<TextChunk> = new DocChunkQueue();
 ensureDocMetadataTable();
+startDocUploadedListener(chunkDocument).catch(console.error);
+
+
 
 app.use(express.json());
 app.get('/doc', (req: Request, res: Response) => {
@@ -54,8 +58,6 @@ function getUploadUrl(fileSize: number, fileExtension: string, res: Response): v
 
     // TESTING
     newDocumentUploaded('fakename', 'fakepath'); // move out of here
-    chunkDocument('1'); // move out of here
-
 }
 
 

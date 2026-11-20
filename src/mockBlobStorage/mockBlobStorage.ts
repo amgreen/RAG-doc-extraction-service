@@ -8,6 +8,7 @@ import fs from 'fs';
 import fsp from 'fs/promises';
 import path from 'path';
 import express, { Request, Response } from 'express';
+import { newDocumentUploaded } from '../utils/postgresCommon';
 const app = express();
 const port = 3030;
 
@@ -68,17 +69,22 @@ function downloadFileStream(key: string) {
  * Generate a new presigned url for users to upload their files through.
  * @param durationValid in seconds
  */
-export function generatePresignedUrl(durationValid: number = 10){
+export function generatePresignedUrl(durationValid: number = 10) {
   return "./mockBlobStorage/files/";
 }
 
+export async function fakeUpload(filepath: string, blobStoragePath: string) {
+  // TODO
+  await newDocumentUploaded(path.basename(filepath), filepath);
+}
+
 app.get('/', (req: Request, res: Response) => {
- res.send('cdn get file request recieved');
+  res.send('cdn get file request recieved');
 });
-app.put('/',(req: Request, res: Response) => {
- res.send('cdn upload file request recieved');
+app.put('/', (req: Request, res: Response) => {
+  res.send('cdn upload file request recieved');
 });
 
 app.listen(port, () => {
- console.log(`Mock CDN (S3 Style) running at http://localhost:${port}`);
+  console.log(`Mock CDN (S3 Style) running at http://localhost:${port}`);
 });
