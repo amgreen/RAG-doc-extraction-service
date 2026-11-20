@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { createReadStream } from "node:fs";
 import { extname } from "node:path";
 import { createInterface } from "node:readline";
@@ -7,11 +8,15 @@ export type TextChunk = {
     page?: number;
     sheet?: string;
     docId?: string;
-    hash?: string; //TODO: of just string or includes docID/page?
+    hash?: string; // hash of the text, for determining equality with previously processed chunks.
     docType?: string;
 };
 
 const TARGET_CHUNK_SIZE = 64 * 1024; // 64 KB
+
+function hash(s: string) {
+    return createHash("sha256").update(s).digest("hex")
+}
 
 // TODO: future work - replace chunking method with FastCDC for more reliable chunking/hashing.
 
@@ -52,6 +57,6 @@ async function* streamFileTXT(filePath: string): AsyncGenerator<TextChunk> {
     // });
 
     for await (const chunk of stream) {
-        yield { text: chunk };
+        yield { text: chunk, hash: hash(chunk) };
     }
 }
