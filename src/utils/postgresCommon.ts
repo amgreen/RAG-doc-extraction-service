@@ -1,18 +1,114 @@
-// db.ts
 import { Pool, QueryResult } from 'pg';
+import { DocumentStatus } from '../types/DocumentStatus';
 
-
-
-// Configure your PostgreSQL connection
 const connection = new Pool({
     user: 'testuser',
     host: 'localhost',
-    database: 'docsDB',
+    database: 'docs_db',
     password: 'test',
-    port: 5432, // default PostgreSQL port
+    port: 5432,
 });
 
-// issues: can overwrite or delete default schema...
+// In production, each of these databases / tables would exists on different host machines. 
+// For this prototype they are under the same postgres instance for convenience.
+
+
+
+//-------------------------DOCS----------------------------------------------
+
+/**
+ * Create the docs metadata table if it doesn't exist and insert the default schema.
+ * id is the docId.
+ */
+export async function ensureDocMetadataTable() {
+    await connection.query(`
+    CREATE TABLE IF NOT EXISTS doc_metadata (
+        id SERIAL PRIMARY KEY,
+        filepath TEXT NOT NULL,
+        filename TEXT NOT NULL,
+        status SMALLINT,
+        doc_type TEXT,
+        chunks_total INTEGER,
+        chunks_processed INTEGER
+    );`);
+}
+
+export async function newDocumentUploaded(filename: string, filepath: string): Promise<QueryResult> {
+    const result = await connection.query(
+        `INSERT INTO doc_metadata (filename, filepath, status, chunks_total, chunks_processed)
+    VALUES ($1, $2, 0, 0, 0)
+    RETURNING *`,
+        [filename, filepath]
+    );
+
+    console.log(result.rows[0].filename + " uploaded.");
+    return result;
+}
+
+async function updateDocMetadataField(docId: string, fieldName: string, value: string): Promise<QueryResult | undefined> {
+    const result = await connection.query(
+        `UPDATE doc_metadata
+    SET "${fieldName}" = $2
+    WHERE id = $1
+    RETURNING *`,
+        [docId, value]
+    );
+    return result;
+}
+
+async function incrementDocMetadataField(docId: string, fieldName: string): Promise<QueryResult | undefined> {
+    const result = await connection.query(
+        `UPDATE doc_metadata
+    SET "${fieldName}" = "${fieldName}" + 1
+    WHERE id = $1
+    RETURNING *`,
+        [docId]
+    );
+    return result;
+}
+
+export async function getDocMetadataField(docId: string, fieldName: string): Promise<QueryResult> {
+    const result = await connection.query(
+        `SELECT "${fieldName}" FROM doc_metadata WHERE id = $1`,
+        [docId]
+    );
+    return result.rows[0][fieldName];
+}
+
+
+export async function updateDocStatus(docId: string, newStatus: DocumentStatus): Promise<QueryResult | undefined> {
+    const statusValue: number = newStatus;
+    return await updateDocMetadataField(docId, "status", statusValue.toString())
+}
+
+export async function incrementDocChunksTotal(docId: string): Promise<QueryResult | undefined> {
+    return await incrementDocMetadataField(docId, "chunks_total");
+}
+
+export async function incrementDocChunksProcessed(docId: string): Promise<QueryResult | undefined> {
+    return await incrementDocMetadataField(docId, "chunks_processed");
+}
+
+export async function updateDocType(docId: string, docType: string): Promise<QueryResult | undefined> {
+    return await updateDocMetadataField(docId, "doc_type", docType)
+}
+
+export async function getDocFilepath(docId: string): Promise<QueryResult> {
+    return await getDocMetadataField(docId, 'filepath');
+}
+
+export async function getDocStatus(docId: string): Promise<QueryResult> {
+    return await getDocMetadataField(docId, 'status');
+}
+
+export async function getDocChunksTotal(docId: string): Promise<QueryResult> {
+    return await getDocMetadataField(docId, 'chunks_total');
+}
+
+export async function getDocChunksProcessed(docId: string): Promise<QueryResult> {
+    return await getDocMetadataField(docId, 'chunks_processed');
+}
+
 
 //-------------------------SCHEMA--------------------------------------------
 
@@ -23,13 +119,13 @@ export async function ensureSchemaTable() {
     await connection.query(`
     CREATE TABLE IF NOT EXISTS schemas (
         id SERIAL PRIMARY KEY,
-        docType TEXT NOT NULL UNIQUE,
+        doc_type TEXT NOT NULL UNIQUE,
         description TEXT NOT NULL
     );`);
     await connection.query(`
-    INSERT INTO schemas (docType, description)
+    INSERT INTO schemas (doc_type, description)
         VALUES ($1, $2)
-        ON CONFLICT (docType) DO NOTHING
+        ON CONFLICT (doc_type) DO NOTHING
         RETURNING *;`,
         ["default", "the default fallback schema. A basic summary of the document sections."]
     );
@@ -37,9 +133,8 @@ export async function ensureSchemaTable() {
 }
 
 export async function insertNewSchema(docType: string, description: string): Promise<QueryResult> {
-    // Insert a new row
     const result = await connection.query(
-        `INSERT INTO schemas (docType, description)
+        `INSERT INTO schemas (doc_type, description)
     VALUES ($1, $2)
     RETURNING *`,
         [docType, description]
@@ -51,7 +146,7 @@ export async function insertNewSchema(docType: string, description: string): Pro
 
 export async function schemaIdFromDocType(docType: string): Promise<string | undefined> {
     const result = await connection.query(
-        `SELECT id FROM schemas WHERE docType = $1`,
+        `SELECT id FROM schemas WHERE doc_type = $1`,
         [docType]
     );
     try {
@@ -70,7 +165,7 @@ export async function updateSchemaValues(schemaId: string, docType: string, desc
 
     const result = await connection.query(
         `UPDATE schemas
-    SET docType = $2, description = $3
+    SET doc_type = $2, description = $3
     WHERE id = $1
     RETURNING *`,
         [schemaId, docType, description]
@@ -109,12 +204,12 @@ export async function deleteSchemById(schemaId: string): Promise<QueryResult | u
  */
 export async function ensureSchemaPropertiesTable() {
     await connection.query(`
-    CREATE TABLE IF NOT EXISTS schemaProps (
+    CREATE TABLE IF NOT EXISTS schema_properties (
         id SERIAL PRIMARY KEY,
-        schemaId INTEGER,
+        schema_id INTEGER,
         name TEXT NOT NULL,
         description TEXT,
-        CONSTRAINT unique_schema_prop UNIQUE (schemaId, name)
+        CONSTRAINT unique_schema_prop UNIQUE (schema_id, name)
     );`);
 }
 
@@ -126,7 +221,7 @@ export async function addSchemaProperty(schemaId: string, name: string, descript
 
     // Insert a new row
     const result = await connection.query(
-        `INSERT INTO schemaProps (schemaId, name, description)
+        `INSERT INTO schema_properties (schema_id, name, description)
     VALUES ($1, $2, $3)
     RETURNING *`,
         [schemaId, name, description]
@@ -137,9 +232,9 @@ export async function addSchemaProperty(schemaId: string, name: string, descript
 
 export async function updateSchemaProperty(schemaId: string, name: string, description: string): Promise<QueryResult> {
     const result = await connection.query(
-        `UPDATE schemaProps
+        `UPDATE schema_properties
          SET description = $3, name = $2
-         WHERE schemaId = $1 AND name = $2
+         WHERE schema_id = $1 AND name = $2
          RETURNING *`,
         [schemaId, name, description]
     );
@@ -148,8 +243,8 @@ export async function updateSchemaProperty(schemaId: string, name: string, descr
 
 export async function deleteSchemaProperty(schemaId: string, name: string): Promise<QueryResult> {
     const result = await connection.query(
-        `DELETE FROM schemaProps
-         WHERE schemaId = $1 AND name = $2
+        `DELETE FROM schema_properties
+         WHERE schema_id = $1 AND name = $2
          RETURNING *`,
         [schemaId, name]
     );
@@ -158,8 +253,8 @@ export async function deleteSchemaProperty(schemaId: string, name: string): Prom
 
 export async function getAllSchemaProperties(schemaId: string): Promise<QueryResult> {
     const result = await connection.query(
-        `SELECT * FROM schemaProps
-         WHERE schemaId = $1
+        `SELECT * FROM schema_properties
+         WHERE schema_id = $1
          ORDER BY id`,
         [schemaId]
     );
@@ -168,8 +263,8 @@ export async function getAllSchemaProperties(schemaId: string): Promise<QueryRes
 
 export async function deleteAllSchemaProperties(schemaId: string): Promise<QueryResult> {
     const result = await connection.query(
-        `DELETE FROM schemaProps
-         WHERE schemaId = $1
+        `DELETE FROM schema_properties
+         WHERE schema_id = $1
          RETURNING *`,
         [schemaId]
     );

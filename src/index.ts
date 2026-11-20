@@ -1,4 +1,5 @@
-// src/index.ts
+// API Gateway
+
 import express, { Request, Response } from 'express';
 import { rateLimit } from "express-rate-limit";
 import cors from "cors";
@@ -18,15 +19,11 @@ const limiter = rateLimit({
 
 // Apply before routing to microservices
 app.use(limiter);
-
 if (DEV_MODE) {
   app.use(cors());
 }
-
 // Middleware to parse JSON
 app.use(express.json());
-
-// define rate limiting and load balancing here.
 
 // Define a route
 app.get('/', (req: Request, res: Response) => {
@@ -63,21 +60,15 @@ async function forward(serviceName: string, req: Request, res: Response) {
   }
 }
 
-// delegates incoming requests to other microservice flows here
-
+// Delegates incoming requests to other microservice flows here:
 // Schema Service
 app.use("/schemas", (req, res) => forward(SCHEMA_SERVICE_NAME, req, res));
-
-
 // Doc Service / Doc Deletion Service
 app.post("/doc", (req, res) => forward(DOC_SERVICE_NAME, req, res)); // Upload New Doc
 app.get("/doc", (req, res) => forward(DOC_SERVICE_NAME, req, res)); // Get Doc
 app.delete("/doc", (req, res) => forward(DOC_DELETION_SERVICE_NAME, req, res)); // Delete Doc
-
-
 // Query Service
 app.use("/query", (req, res) => forward(QUERY_SERVICE_NAME, req, res)); // Get Query
-
 // Job Tracker Service
 app.use("/jobs", (req, res) => forward(JOB_TRACKER_SERVICE_NAME, req, res)); // Get Job
 

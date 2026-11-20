@@ -4,22 +4,25 @@ import { IMessageQueue } from "./IMessageQueue";
 
 
 
-export default class DocChunkQueue implements IMessageQueue<TextChunk>{
+export default class DocChunkQueue implements IMessageQueue<TextChunk> {
     endpoint: RedisClientType = this.chunkQueueEndpoint();
 
     async add(chunk: TextChunk): Promise<string> {
-        let message : Record<string, RedisArgument> = {text: chunk.text};
-        if(chunk.page){
+        let message: Record<string, RedisArgument> = { text: chunk.text };
+        if (chunk.page) {
             message.page = chunk.page.toString();
         }
-        if(chunk.sheet){
+        if (chunk.sheet) {
             message.sheet = chunk.sheet;
         }
-        if(chunk.docId){
+        if (chunk.docId) {
             message.docId = chunk.docId;
         }
-        if(chunk.hash){
+        if (chunk.hash) {
             message.hash = chunk.hash;
+        }
+        if (chunk.docType) {
+            message.docType = chunk.docType;
         }
         await this.endpoint.connect();
         const messageId = await this.endpoint.xAdd("chunks", "*", message);
@@ -32,16 +35,16 @@ export default class DocChunkQueue implements IMessageQueue<TextChunk>{
         // group read?
     }
 
-        /**
-     * In a real production system the chunk message queue would be on another host /port.
-     * For simplicity we are reusing the existing redis client here.
-     */
-    chunkQueueEndpoint() : RedisClientType {
-        const client : RedisClientType = createClient({
-        socket: {
-            host: 'localhost',
-            port: 6379
-        }
+    /**
+ * In a real production system the chunk message queue would be on another host /port.
+ * For simplicity we are reusing the existing redis client here.
+ */
+    chunkQueueEndpoint(): RedisClientType {
+        const client: RedisClientType = createClient({
+            socket: {
+                host: 'localhost',
+                port: 6379
+            }
         });
         client.on('error', (err) => console.error('Redis Client Error', err));
         return client;

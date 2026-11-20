@@ -3,23 +3,26 @@ import { registerService } from './serviceRegistry';
 import { DOC_SERVICE_NAME } from './utils/Constants';
 import { streamDocChunks, TextChunk } from './utils/fileExtraction';
 import { generatePresignedUrl } from './mockBlobStorage/mockBlobStorage';
-import {createClient, RedisArgument, RedisClientType} from 'redis';
+import { createClient, RedisArgument, RedisClientType } from 'redis';
 import { IMessageQueue } from './messageQueues/IMessageQueue';
 import DocChunkQueue from './messageQueues/docChunksQueue';
+import { ensureDocMetadataTable, getDocChunksProcessed, getDocChunksTotal, incrementDocChunksTotal, newDocumentUploaded, updateDocStatus, updateDocType } from './utils/postgresCommon';
+import { DocumentStatus } from './types/DocumentStatus';
 const app = express();
 const port = 3002;
 
 const FILE_UPLOAD_MAX_SIZE = 64 * 1024 * 1024 * 1024; //GB
 
-// Adjacent Components to this Service
-const docChunksMessageQueue : IMessageQueue<TextChunk> = new DocChunkQueue();
+// Adjacent components to this service:
+const docChunksMessageQueue: IMessageQueue<TextChunk> = new DocChunkQueue();
+ensureDocMetadataTable();
 
 app.use(express.json());
 app.get('/doc', (req: Request, res: Response) => {
- res.send('document operation recieved');
+    res.send('document operation recieved');
 });
 
-app.post("/doc", (req, res) => uploadDoc(req.body.fileSize, req.body.fileExt, res)); // UploadDoc
+app.post("/doc", (req, res) => getUploadUrl(req.body.fileSize, req.body.fileExt, res)); // UploadDoc
 app.get("/doc", (req, res) => getDoc(req, res)); // GetDoc
 // UploadDoc( file url ) -> jobId / docId
 // gives out signed urls, checks for idempotency
@@ -35,22 +38,23 @@ function getDocUrl(docId: string) {
  * Checks file details and returns a presigned url. expires after (10) min.
  * The Blob Storage response handles returning the docId after upload completes there.
  */
-function uploadDoc(fileSize: number, fileExtension: string, res: Response): void {
-    chunkDocument('fake for now'); // move out of here
-
+function getUploadUrl(fileSize: number, fileExtension: string, res: Response): void {
     // Validate doc details
-    if(!isAllowed(fileExtension)){
+    if (!isAllowed(fileExtension)) {
         res.status(400).json({ error: "Unsupported file format." });
         return;
     }
-    if(fileSize > FILE_UPLOAD_MAX_SIZE)
-    {
+    if (fileSize > FILE_UPLOAD_MAX_SIZE) {
         res.status(400).json({ error: "file too large." });
         return;
     }
-    
+
     // TODO: "generate" pre-signed url
     res.status(200).send(generatePresignedUrl());
+
+    // TESTING
+    newDocumentUploaded('fakename', 'fakepath'); // move out of here
+    chunkDocument('1'); // move out of here
 
 }
 
@@ -62,14 +66,26 @@ function uploadDoc(fileSize: number, fileExtension: string, res: Response): void
 async function chunkDocument(docId: string): Promise<void> {
     const docUrl = getDocUrl(docId);
     const docStream = streamDocChunks(docUrl);
+    let docType = undefined;
     let fake_limit = 3;
-    for await (let chunk of docStream){
+
+    for await (let chunk of docStream) {
         chunk.docId = docId;
+        if (docType == undefined) {
+            // We determine doc type by the first chunk. 
+            // If a more robust way is needed we can look at the first N chunks 
+            // to determine docType before adding them to the queue.
+            docType = await determineDocType(chunk);
+            await setDocType(docId, docType);
+        }
+        chunk.docType = docType;
+
         const itemAddedId = await docChunksMessageQueue.add(chunk);
-        console.log(itemAddedId + " chunk created:  " + chunk.text.substring(0,50));
-        
+        incrementDocChunksTotal(docId);
+        console.log(itemAddedId + " chunk created:  " + chunk.text.substring(0, 50));
+
         fake_limit -= 1;
-        if(fake_limit == 0){
+        if (fake_limit == 0) {
             break
         }
     }
@@ -78,9 +94,15 @@ async function chunkDocument(docId: string): Promise<void> {
 
 
 
-function setDocStatusToChunked(docId: string) {
-    // in some db change the status
+async function setDocStatusToChunked(docId: string) {
+    await updateDocStatus(docId, DocumentStatus.Chunked);
     console.log('Doc has been chunked');
+    // As an extra final check, see if all chunks have already been processed 
+    // (in scenarios where workers are processing super fast, or postgres db writes are super slow) 
+    // This is also checked by workers processing chunks.
+    if (await getDocChunksProcessed(docId) === await getDocChunksTotal(docId)) {
+        await updateDocStatus(docId, DocumentStatus.Processed);
+    }
 }
 
 function isAllowed(fileExtension: string) {
@@ -89,14 +111,25 @@ function isAllowed(fileExtension: string) {
 
 
 
-function getDoc(req: Request, res: Response): unknown {
+async function getDoc(req: Request, res: Response): Promise<unknown> {
     throw new Error('Function not implemented.');
 }
 
+async function determineDocType(chunk: TextChunk): Promise<string> {
+    // TODO: pull all schemas, call Jev / Decisions API to classify
+    return "default";
+}
+
+async function setDocType(docId: string, docType: string) {
+    await updateDocType(docId, docType);
+}
+
 app.listen(port, () => {
- console.log(`Doc Service running at http://localhost:${port}`);
+    console.log(`Doc Service running at http://localhost:${port}`);
 });
 registerService(DOC_SERVICE_NAME, port);
+
+
 
 
 

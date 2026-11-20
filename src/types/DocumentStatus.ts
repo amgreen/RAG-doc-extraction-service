@@ -1,9 +1,8 @@
-export enum DocumentStatus{
-    None,
+export enum DocumentStatus {
+    None = 0,
     Uploaded,
     Validated,
     Chunked,
-    Processing,
     Processed, // Integrated to knowledge bank
     Error,
     Invalid // Malformed, Threat, etc

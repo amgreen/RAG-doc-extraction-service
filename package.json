@@ -15,7 +15,7 @@
     "new-registry": "docker run -d --name redis-service-registry -p 6379:6379 -p 8001:8001 redis:7",
     "registry-init": "npm run delete-prev-registry & npm run new-registry && echo \nService Registry Cache Initialized (Redis)",
     "delete-prev-postgres": "docker rm -f local-postgres || true",
-    "new-postgres-db": "docker run -d --name local-postgres -e POSTGRES_USER=testuser -e POSTGRES_PASSWORD=test -e POSTGRES_DB=docsDB -p 5432:5432 --tmpfs /var/lib/postgresql/data postgres:17 -d postgres:17",
+    "new-postgres-db": "docker run -d --name local-postgres -e POSTGRES_USER=testuser -e POSTGRES_PASSWORD=test -e POSTGRES_DB=docs_db -p 5432:5432 --tmpfs /var/lib/postgresql/data postgres:17 -d postgres:17",
     "postgres-init": "npm run delete-prev-postgres & npm run new-postgres-db && echo \nPostgres local DB Initialized",
     "workers": "tsx src/workers/knowledgeIntegrationWorker.ts worker-1",
     "build": "tsc"

@@ -3,17 +3,20 @@ import { extname } from "node:path";
 import { createInterface } from "node:readline";
 
 export type TextChunk = {
-  text: string;
-  page?: number;
-  sheet?: string;
-  docId?: string;
-  hash?: string; //TODO: of string or includes docID/page?
+    text: string;
+    page?: number;
+    sheet?: string;
+    docId?: string;
+    hash?: string; //TODO: of just string or includes docID/page?
+    docType?: string;
 };
 
 const TARGET_CHUNK_SIZE = 64 * 1024; // 64 KB
 
+// TODO: future work - replace chunking method with FastCDC for more reliable chunking/hashing.
+
 export async function* streamDocChunks(
-  filePath: string
+    filePath: string
 ): AsyncGenerator<TextChunk> {
     const ext = extname(filePath).toLowerCase();
 
@@ -36,7 +39,7 @@ export async function* streamDocChunks(
 
 
 async function* streamFileTXT(filePath: string): AsyncGenerator<TextChunk> {
-    
+
     console.log('creating streaming file reader');
     const stream = createReadStream(filePath, {
         encoding: "utf8",
