@@ -4,7 +4,9 @@ import { extname } from "node:path";
 import { createInterface } from "node:readline";
 
 export type TextChunk = {
-    text: string;
+    id: string; // generated uuid
+    text: string; // We could use indices here (start/end of chunk in doc), but it would mean we can't modify or format the original doc (or that the ground truth doc saved is our modified one).
+    chunkNumber: number; // shows the chunk order within a doc.
     page?: number;
     sheet?: string;
     docId?: string;
@@ -55,8 +57,9 @@ async function* streamFileTXT(filePath: string): AsyncGenerator<TextChunk> {
     //     input: stream,
     //     crlfDelay: Infinity,
     // });
-
+    let count = 1;
     for await (const chunk of stream) {
-        yield { text: chunk, hash: hash(chunk) };
+        yield { id: crypto.randomUUID(), text: chunk, chunkNumber: count, hash: hash(chunk) };
+        count += 1;
     }
 }

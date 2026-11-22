@@ -2,8 +2,9 @@ import DocChunkQueue from "../messageQueues/docChunksQueue";
 import { TextChunk } from "../utils/fileExtraction";
 import { IMessageQueue } from "../messageQueues/IMessageQueue";
 import { Schema } from "../types/ISchema";
-import { getDocChunksProcessed, getDocChunksTotal, getDocStatus, incrementDocChunksProcessed, updateDocStatus } from "../utils/postgresCommon";
+import { getAllSchemaProperties, getDocChunksProcessed, getDocChunksTotal, getDocStatus, getSchemaFromId, incrementDocChunksProcessed, insertNewChunk, insertToKnowledgeBank, schemaIdFromDocType, updateDocStatus } from "../utils/postgresCommon";
 import { DocumentStatus } from "../types/DocumentStatus";
+import { QueryResult } from "pg";
 
 // Call via:
 // node src/workers/knowledgeIntegrationWorker.ts worker-n
@@ -74,29 +75,60 @@ async function onStart() {
 }
 
 async function processJob(data: Record<string, string>) {
-  // if first chunk of a doc mark as "Processing" (would show as 'Chunked' status)
   // console.log(data);
   // for vectorDB:
   //  create structured output from text chunk (based on doc type)
   // These could each be their own worker phase if scale was an issue.
-  const schema = await getSchemaFromType(data.docType);
-  const structOut = await createStructuredOutput(schema, data);
-  const result = await uploadToKnowledgeBank(structOut);
+  try {
+    const uploadChunkResult = await uploadChunk(data); // to chunks db table.
+    const schema = await getSchemaFromType(data.docType);
+    if (schema === undefined) {
+      return; //throw?
+    }
+    const structOut = await createStructuredOutput(schema, data);
+    const result = await uploadToKnowledgeBank(data.chunkId, structOut);
+  } catch (err) {
+
+  }
+
 }
 
-async function getSchemaFromType(docType: string): Promise<Schema> {
+async function uploadChunk(chunkData: Record<string, string>): Promise<QueryResult | undefined> {
+  return await insertNewChunk(chunkData);
+}
+
+async function getSchemaFromType(docType: string): Promise<Schema | undefined> {
   // fetch from schema service
   // if not there fallback to default
-  return { docType: "", description: "", fields: {} };
+  const schemaId = await schemaIdFromDocType(docType);
+  if (schemaId === undefined) {
+    return undefined;
+  }
+  const schema = await getSchemaFromId(schemaId);
+  const props = await getAllSchemaProperties(schemaId);
+  console.log(props);
+  return { docType: docType, description: schema.description, fields: props }
 }
 
-async function createStructuredOutput(schema: Schema, data: Record<string, string>): Promise<Record<string, string>> {
+async function createStructuredOutput(schema: Schema, chunkData: Record<string, string>): Promise<Record<string, string>> {
   // TODO: Call LLM
-  return { keyThing: "pairThing", docId: data.docId };
+  const structuredOutput: Record<string, string> = {}
+  // If no schema properties defined (such as for default):
+  if (Object.keys(schema.fields).length === 0) {
+    // use only the description to create an output.
+    structuredOutput[schema.docType] = "await ask";
+  } else {
+    for (let field of schema.fields.keys) {
+      // structuredOutput[field] = await ask(chunkData, field, schema.fields[field]);
+    }
+  }
+
+  return structuredOutput;
 }
 
-async function uploadToKnowledgeBank(structuredOutput: Record<string, string>): Promise<string> {
+async function uploadToKnowledgeBank(chunkId: string, structuredOutput: Record<string, string>): Promise<string> {
   // TODO: upload
+  const result = await insertToKnowledgeBank(chunkId, structuredOutput);
 
   // pinecone attached to events from knowledge bank db. ? create embeddings from struct output
   // add to vector db

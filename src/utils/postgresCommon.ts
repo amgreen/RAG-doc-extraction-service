@@ -218,7 +218,7 @@ export async function updateSchemaValues(schemaId: string, docType: string, desc
     return result;
 }
 
-export async function getSchemaFromId(schemaId: string): Promise<QueryResult> {
+export async function getSchemaFromId(schemaId: string) {
     const result = await connection.query(
         `SELECT * FROM schemas WHERE id = $1`,
         [schemaId]
@@ -295,14 +295,19 @@ export async function deleteSchemaProperty(schemaId: string, name: string): Prom
     return result;
 }
 
-export async function getAllSchemaProperties(schemaId: string): Promise<QueryResult> {
+export async function getAllSchemaProperties(schemaId: string): Promise<Record<string, string>> {
     const result = await connection.query(
         `SELECT * FROM schema_properties
          WHERE schema_id = $1
          ORDER BY id`,
         [schemaId]
     );
-    return result;
+
+    let props: Record<string, string> = {};
+    for (let row of result.rows) {
+        props[row.name] = row.description;
+    }
+    return props;
 }
 
 export async function deleteAllSchemaProperties(schemaId: string): Promise<QueryResult> {
@@ -316,6 +321,88 @@ export async function deleteAllSchemaProperties(schemaId: string): Promise<Query
 }
 
 
+
+//-------------------------CHUNKS----------------------------------------------
+
+/**
+ * Create the chunks table. id is chunkId.
+ */
+export async function ensureChunksTable() {
+    await connection.query(`
+    CREATE TABLE IF NOT EXISTS chunks (
+        id UUID PRIMARY KEY,
+        text TEXT,
+        chunk_number INTEGER,
+        page INTEGER,
+        doc_id TEXT,
+        hash TEXT,
+        doc_type TEXT
+    );`);
+}
+
+export async function insertNewChunk(chunk: Record<string, string>): Promise<QueryResult | undefined> {
+    const result = await connection.query(
+        `INSERT INTO chunks (id, text, chunk_number, page, doc_id, hash, doc_type)
+    VALUES ($1, $2, $3, $4, $5, $6, $7)
+    RETURNING *`,
+        [chunk.id, chunk.text, chunk.chunkNumber, chunk.page, chunk.docId, chunk.hash, chunk.docType]
+    );
+    console.log(result.rows[0]);
+    return result;
+}
+
+
+
+
+//-------------------------KNOWLEDGE BANK----------------------------------------------
+
+/**
+ * Create the knowledge bank table, contains the structured schema output and references to chunks.
+ */
+export async function ensureKnowledgeBankTable() {
+    await connection.query(`
+    CREATE TABLE IF NOT EXISTS knowledge_bank (
+        id SERIAL PRIMARY KEY,
+        chunk_id UUID,
+        structured_output JSONB DEFAULT '{}'
+    );`);
+
+    // Add event triggers
+    // await connection.query(`
+    //     CREATE OR REPLACE FUNCTION notify_doc_uploaded()
+    //     RETURNS TRIGGER AS $$
+    //     BEGIN
+    //         PERFORM pg_notify(
+    //             'doc_uploaded',
+    //             json_build_object(
+    //                 'operation', TG_OP,
+    //                 'id', NEW.id
+    //             )::text
+    //         );
+
+    //         RETURN COALESCE(NEW, OLD);
+    //     END;
+    //     $$ LANGUAGE plpgsql;
+
+    //     DROP TRIGGER IF EXISTS doc_uploaded_trigger ON doc_metadata;
+
+    //     CREATE TRIGGER doc_uploaded_trigger
+    //     AFTER INSERT ON doc_metadata
+    //     FOR EACH ROW
+    //     EXECUTE FUNCTION notify_doc_uploaded();
+    // `);
+}
+
+export async function insertToKnowledgeBank(chunkId: string, structuredOutput: Record<string, string>): Promise<QueryResult | undefined> {
+    const result = await connection.query(
+        `INSERT INTO knowledge_bank (chunkId, structured_output)
+    VALUES ($1, $2)
+    RETURNING *`,
+        [chunkId, structuredOutput]
+    );
+    console.log(result.rows[0]);
+    return result;
+}
 
 
 

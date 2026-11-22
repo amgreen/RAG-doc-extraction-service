@@ -3,12 +3,10 @@ import { registerService } from './serviceRegistry';
 import { DOC_SERVICE_NAME } from './utils/Constants';
 import { streamDocChunks, TextChunk } from './utils/fileExtraction';
 import { generatePresignedUrl } from './mockBlobStorage/mockBlobStorage';
-import { createClient, RedisArgument, RedisClientType } from 'redis';
 import { IMessageQueue } from './messageQueues/IMessageQueue';
 import DocChunkQueue from './messageQueues/docChunksQueue';
-import { ensureDocMetadataTable, getDocChunksProcessed, getDocChunksTotal, getDocFilepath, incrementDocChunksTotal, newDocumentUploaded, startDocUploadedListener, updateDocStatus, updateDocType } from './utils/postgresCommon';
+import { ensureChunksTable, ensureDocMetadataTable, ensureKnowledgeBankTable, getDocChunksProcessed, getDocChunksTotal, getDocFilepath, incrementDocChunksTotal, newDocumentUploaded, startDocUploadedListener, updateDocStatus, updateDocType } from './utils/postgresCommon';
 import { DocumentStatus } from './types/DocumentStatus';
-import { error } from 'console';
 const app = express();
 const port = 3002;
 
@@ -17,6 +15,8 @@ const FILE_UPLOAD_MAX_SIZE = 64 * 1024 * 1024 * 1024; //GB
 // Adjacent components to this service:
 const docChunksMessageQueue: IMessageQueue<TextChunk> = new DocChunkQueue();
 ensureDocMetadataTable();
+ensureChunksTable();
+ensureKnowledgeBankTable();
 startDocUploadedListener(chunkDocument).catch(console.error);
 
 
@@ -122,6 +122,7 @@ async function getDoc(req: Request, res: Response): Promise<unknown> {
 
 async function determineDocType(chunk: TextChunk): Promise<string> {
     // TODO: pull all schemas, call Jev / Decisions API to classify
+    //const decision = await decide(chunk);
     return "default";
 }
 

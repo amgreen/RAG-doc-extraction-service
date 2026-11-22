@@ -8,7 +8,7 @@ export default class DocChunkQueue implements IMessageQueue<TextChunk> {
     endpoint: RedisClientType = this.chunkQueueEndpoint();
 
     async add(chunk: TextChunk): Promise<string> {
-        let message: Record<string, RedisArgument> = { text: chunk.text };
+        let message: Record<string, RedisArgument> = { id: chunk.id, text: chunk.text, chunkNumber: chunk.chunkNumber.toString() };
         if (chunk.page) {
             message.page = chunk.page.toString();
         }
