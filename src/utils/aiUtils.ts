@@ -13,7 +13,7 @@ const USE_MOCK = true;
 
 
 // open ai chat
-export async function ask(chunkData: Record<string, string>, field: string, fieldDescription: string): Promise<string> {
+export async function generateOutput(chunkData: Record<string, string>, field: string, fieldDescription: string): Promise<string> {
     if (USE_MOCK) {
         return "mock summary";
     }
@@ -82,5 +82,9 @@ export async function decide(chunk: TextChunk, schemas: Partial<Schema>[]): Prom
         return answer.choice.toString();
     }
     return "?";
-
 }
+
+/**
+ * Used by the query service to integrate document chunks into answers.
+ */
+export async function ask(query: string): Promise<string> { return "" }

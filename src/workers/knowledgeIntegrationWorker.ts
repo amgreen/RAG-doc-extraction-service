@@ -4,8 +4,9 @@ import { Schema } from "../types/ISchema";
 import { getAllSchemaProperties, getDocChunksProcessed, getDocChunksTotal, getDocStatus, getSchemaFromId, incrementDocChunksProcessed, insertNewChunk, insertToKnowledgeBank, schemaIdFromDocType, updateDocStatus } from "../utils/postgresCommon";
 import { DocumentStatus } from "../types/DocumentStatus";
 import { QueryResult } from "pg";
-import { ask } from "../utils/aiUtils";
+import { generateOutput } from "../utils/aiUtils";
 import { TextChunk } from "../types/ITextChunk";
+import { addToVectorDB } from "../utils/vectorDatabaseUtils";
 
 // Call via:
 // node src/workers/knowledgeIntegrationWorker.ts worker-n
@@ -94,6 +95,11 @@ async function processJob(dataChunk: Record<string, string>) {
     const result = await uploadToKnowledgeBank(dataChunk.docId, dataChunk.id, structOut);
     console.log(dataChunk.text.substring(0, 25) + " uploaded to knowledge bank.");
 
+    // TODO: Future work - Ideally the vector db embeddings would be triggered off an 
+    // event when items are added to knowledge bank.
+    await addToVectorDB(dataChunk, structOut);
+    console.log(dataChunk.text.substring(0, 25) + " added to vector db.");
+
   } catch (err) {
     console.error(err);
   }
@@ -122,10 +128,12 @@ async function createStructuredOutput(schema: Schema, chunkData: Record<string, 
   // If no schema properties defined (such as for default):
   if (Object.keys(schema.fields).length === 0) {
     // use only the description to create an output.
-    structuredOutput[schema.docType] = await ask(chunkData, schema.docType, schema.description);;
+    structuredOutput[schema.docType] = await generateOutput(chunkData, schema.docType, schema.description);;
   } else {
+    // TODO: future work - make each structured output field be generated in parallel for performance.
+    // Likely would use and additional message queue or Pub/Sub, where workers then collect all fields from the same chunk.
     for (let field of Object.keys(schema.fields)) {
-      structuredOutput[field] = await ask(chunkData, field, schema.fields[field]);
+      structuredOutput[field] = await generateOutput(chunkData, field, schema.fields[field]);
     }
   }
 
@@ -141,7 +149,7 @@ async function uploadToKnowledgeBank(docId: string, chunkId: string, structuredO
 
   // Mark the document as Processed if this is the last chunk.
   // DocumentStatus.Chunked indicates the document was fully chunked.
-  const currentDocStatus = Number(await getDocStatus(docId)) as DocumentStatus;
+  const currentDocStatus = await getDocStatus(docId);
   if (currentDocStatus === DocumentStatus.Chunked && (await getDocChunksProcessed(docId) === await getDocChunksTotal(docId))) {
     await updateDocStatus(docId, DocumentStatus.Processed);
   }

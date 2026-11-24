@@ -122,22 +122,25 @@ export async function updateDocType(docId: string, docType: string): Promise<Que
     return await updateDocMetadataField(docId, "doc_type", docType)
 }
 
-export async function getDocFilepath(docId: string): Promise<QueryResult> {
-    return await getDocMetadataField(docId, 'filepath');
+export async function getDocFilepath(docId: string): Promise<string> {
+    return String(await getDocMetadataField(docId, 'filepath'));
 }
 
-export async function getDocStatus(docId: string): Promise<QueryResult> {
-    return await getDocMetadataField(docId, 'status');
+export async function getDocStatus(docId: string): Promise<DocumentStatus> {
+    return Number(await getDocMetadataField(docId, 'status')) as DocumentStatus;
 }
 
-export async function getDocChunksTotal(docId: string): Promise<QueryResult> {
-    return await getDocMetadataField(docId, 'chunks_total');
+export async function getDocChunksTotal(docId: string): Promise<Number> {
+    return Number(await getDocMetadataField(docId, 'chunks_total'));
 }
 
-export async function getDocChunksProcessed(docId: string): Promise<QueryResult> {
-    return await getDocMetadataField(docId, 'chunks_processed');
+export async function getDocChunksProcessed(docId: string): Promise<Number> {
+    return Number(await getDocMetadataField(docId, 'chunks_processed'));
 }
 
+export async function getDocName(docId: string): Promise<string> {
+    return String(await getDocMetadataField(docId, 'filename'));
+}
 
 export async function startDocUploadedListener(doOnUploaded: (docId: string) => void) {
     docUploadListener.connect();
