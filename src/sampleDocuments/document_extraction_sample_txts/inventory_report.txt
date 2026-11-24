@@ -1,0 +1,45 @@
+TITLE: Warehouse inventory review
+DOCUMENT_TYPE: inventory / report
+DOCUMENT_ID: SAMPLE-INVENTORY_REPO-026
+STATUS: SYNTHETIC / FICTIONAL TEST DATA
+DATE: 2026-11-15
+SUMMARY: A fictional inventory report with SKUs, counts, reorder thresholds, receiving exceptions, and cycle-count findings.
+NOTE: All people, organizations, financial amounts, and records are fictional.
+
+=== PAGE 1 OF 2 ===
+1. OVERVIEW
+
+Record ID | Item / Region | Quantity | Amount (USD) | Status
+INV-01-001 | Desk lamp | 5 | 29.29 | approved
+INV-01-002 | Cable kit | 8 | 43.18 | pending
+INV-01-003 | Monitor stand | 11 | 57.06 | reconciled
+INV-01-004 | Packaging box | 14 | 70.95 | approved
+INV-01-005 | Service hours | 17 | 84.84 | pending
+INV-01-006 | North region | 20 | 98.73 | reconciled
+INV-01-007 | Desk lamp | 23 | 112.61 | approved
+INV-01-008 | Cable kit | 26 | 126.50 | pending
+INV-01-009 | Monitor stand | 29 | 140.39 | reconciled
+INV-01-010 | Packaging box | 32 | 154.28 | approved
+INV-01-011 | Service hours | 35 | 168.16 | pending
+INV-01-012 | North region | 38 | 182.05 | reconciled
+
+END PAGE 1
+
+=== PAGE 2 OF 2 ===
+2. CONTEXT
+
+Record ID | Item / Region | Quantity | Amount (USD) | Status
+INV-02-001 | Desk lamp | 5 | 29.58 | approved
+INV-02-002 | Cable kit | 8 | 43.61 | pending
+INV-02-003 | Monitor stand | 11 | 57.63 | reconciled
+INV-02-004 | Packaging box | 14 | 71.66 | approved
+INV-02-005 | Service hours | 17 | 85.68 | pending
+INV-02-006 | North region | 20 | 99.70 | reconciled
+INV-02-007 | Desk lamp | 23 | 113.73 | approved
+INV-02-008 | Cable kit | 26 | 127.75 | pending
+INV-02-009 | Monitor stand | 29 | 141.78 | reconciled
+INV-02-010 | Packaging box | 32 | 155.81 | approved
+INV-02-011 | Service hours | 35 | 169.83 | pending
+INV-02-012 | North region | 38 | 183.85 | reconciled
+
+END PAGE 2

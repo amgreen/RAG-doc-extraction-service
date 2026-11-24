@@ -1,0 +1,86 @@
+import { randomInt } from "node:crypto";
+import "dotenv/config";
+import OpenAI from "openai";
+import { TextChunk } from "../types/ITextChunk";
+import { Schema } from "../types/ISchema";
+
+const client = new OpenAI(
+    { apiKey: process.env.OPENAI_API_KEY }
+);
+
+// For Testing:
+const USE_MOCK = true;
+
+
+// open ai chat
+export async function ask(chunkData: Record<string, string>, field: string, fieldDescription: string): Promise<string> {
+    if (USE_MOCK) {
+        return "mock summary";
+    }
+
+    const input_data = `
+    doc-id: ${chunkData.docId}, document type: ${chunkData.docType}\n
+    page number: ${chunkData.page}, chunk number: ${chunkData.chunkNumber}\n
+    text: \n
+    \"
+    ${chunkData.text}
+    \"`;
+
+    console.log("||||||||| ask (openai call): \n", input_data.substring(0, 150), field, fieldDescription);
+
+    const response = await client.responses.create({
+        model: "gpt-6-luna",
+        instructions: `You are responsible for extracting/summarizing relevant and important information from user documents and outputting it in a structured way.
+        Your answers are integrated into a knowledge bank of other portions of the users' documents.
+        Given the following document passage, generate an output for the field [${field}] using the following as a description: ${fieldDescription}
+        If you can't determine an answer, ouput 'null' instead.`,
+        input: input_data,
+    });
+
+    console.log("response: ", response.output_text);
+    return response.output_text;
+}
+
+// open ai decisions
+export async function decide(chunk: TextChunk, schemas: Partial<Schema>[]): Promise<string> {
+    if (USE_MOCK) {
+        return schemas[randomInt(schemas.length)].docType ?? "default";
+    }
+    if (schemas.length === 1) {
+        return schemas[0].docType ?? "default";
+    }
+
+    console.log("||||||||| decide (openai call): \n", chunk.text.substring(0, 50), schemas);
+
+    let docTypeChoices = [];
+    for (const schema of schemas) {
+        docTypeChoices.push({ value: schema.docType ?? "?", description: schema.description ?? "?" });
+    }
+
+    docTypeChoices.push({ value: "other", description: "Document type is outside these categories." });
+
+    const decision = await client.decisions.create({
+        model: "gpt-6-luna",
+        input: `${chunk.text}`,
+        questions: [
+            {
+                type: "choice",
+                name: "document type",
+                instructions: "What type of document is this?",
+                choices: docTypeChoices,
+            },
+        ],
+    });
+
+    const answer = decision.answers[0];
+    if (answer.type === "refusal") {
+        console.log(`Refused: ${answer.name}`);
+    } else if (answer.type === "choice") {
+        console.log(
+            `document type decided as: ${answer.choice} (confidence: ${answer.confidence})`
+        );
+        return answer.choice.toString();
+    }
+    return "?";
+
+}

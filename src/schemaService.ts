@@ -1,7 +1,7 @@
 import express, { Request, Response } from 'express';
 import { SCHEMA_SERVICE_NAME } from './utils/Constants';
 import { registerService } from './serviceRegistry';
-import { ensureOneItem } from './utils/common';
+import { ensureOneItem, errorHandler } from './utils/common';
 import { addSchemaProperty, deleteAllSchemaProperties, deleteSchemaProperty, deleteSchemById, ensureSchemaPropertiesTable, ensureSchemaTable, getAllSchemaProperties, getSchemaFromId, insertNewSchema, schemaIdFromDocType, updateSchemaProperty, updateSchemaValues } from './utils/postgresCommon';
 import { QueryResult } from 'pg';
 const app = express();
@@ -92,6 +92,7 @@ async function deleteProperty(schemaId: string, propertyName: string, res: Respo
     return result;
 }
 
+app.use(errorHandler);
 app.listen(port, () => {
     console.log(`Schema Service running at http://localhost:${port}`);
 });

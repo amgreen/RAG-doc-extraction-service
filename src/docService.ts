@@ -1,12 +1,15 @@
 import express, { Request, Response } from 'express';
 import { registerService } from './serviceRegistry';
 import { DOC_SERVICE_NAME } from './utils/Constants';
-import { streamDocChunks, TextChunk } from './utils/fileExtraction';
+import { streamDocChunks } from './utils/fileExtraction';
 import { generatePresignedUrl } from './mockBlobStorage/mockBlobStorage';
 import { IMessageQueue } from './messageQueues/IMessageQueue';
 import DocChunkQueue from './messageQueues/docChunksQueue';
-import { ensureChunksTable, ensureDocMetadataTable, ensureKnowledgeBankTable, getDocChunksProcessed, getDocChunksTotal, getDocFilepath, incrementDocChunksTotal, newDocumentUploaded, startDocUploadedListener, updateDocStatus, updateDocType } from './utils/postgresCommon';
+import { ensureChunksTable, ensureDocMetadataTable, ensureKnowledgeBankTable, getAllSchemaTypes, getDocChunksProcessed, getDocChunksTotal, getDocFilepath, getSchemaFromId, incrementDocChunksTotal, newDocumentUploaded, startDocUploadedListener, updateDocStatus, updateDocType } from './utils/postgresCommon';
 import { DocumentStatus } from './types/DocumentStatus';
+import { TextChunk } from './types/ITextChunk';
+import { decide } from './utils/aiUtils';
+import { errorHandler } from './utils/common';
 const app = express();
 const port = 3002;
 
@@ -17,7 +20,7 @@ const docChunksMessageQueue: IMessageQueue<TextChunk> = new DocChunkQueue();
 ensureDocMetadataTable();
 ensureChunksTable();
 ensureKnowledgeBankTable();
-startDocUploadedListener(chunkDocument).catch(console.error);
+startDocUploadedListener(chunkDocument)
 
 
 
@@ -121,15 +124,16 @@ async function getDoc(req: Request, res: Response): Promise<unknown> {
 }
 
 async function determineDocType(chunk: TextChunk): Promise<string> {
-    // TODO: pull all schemas, call Jev / Decisions API to classify
-    //const decision = await decide(chunk);
-    return "default";
+    // pull all schemas and call decisions API to classify
+    const decision = await decide(chunk, await getAllSchemaTypes());
+    return decision;
 }
 
 async function setDocType(docId: string, docType: string) {
     await updateDocType(docId, docType);
 }
 
+app.use(errorHandler);
 app.listen(port, () => {
     console.log(`Doc Service running at http://localhost:${port}`);
 });

@@ -2,7 +2,7 @@ import express, { Request, Response } from 'express';
 import { JOB_TRACKER_SERVICE_NAME } from './utils/Constants';
 import { registerService } from './serviceRegistry';
 import Job from './types/Job';
-import { ensureOneItem } from './utils/common';
+import { ensureOneItem, errorHandler } from './utils/common';
 
 const app = express();
 const port = 3005;
@@ -10,8 +10,9 @@ const port = 3005;
 app.use(express.json());
 app.get('/jobs/:id', (req: Request, res: Response) => getJob(ensureOneItem(req.params.id), res));
 
+app.use(errorHandler);
 app.listen(port, () => {
- console.log(`Job Tracker Service running at http://localhost:${port}`);
+     console.log(`Job Tracker Service running at http://localhost:${port}`);
 });
 registerService(JOB_TRACKER_SERVICE_NAME, port);
 

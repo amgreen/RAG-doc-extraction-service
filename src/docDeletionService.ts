@@ -2,6 +2,7 @@ import express, { Request, Response } from 'express';
 import { DOC_DELETION_SERVICE_NAME } from './utils/Constants';
 import { registerService } from './serviceRegistry';
 import { ParsedQs } from 'qs';
+import { errorHandler } from './utils/common';
 const app = express();
 const port = 3003;
 
@@ -15,8 +16,9 @@ function removeDoc(req: Request, res: Response): undefined {
 
 }
 
+app.use(errorHandler);
 app.listen(port, () => {
- console.log(`Doc Deletion Service running at http://localhost:${port}`);
+     console.log(`Doc Deletion Service running at http://localhost:${port}`);
 });
 registerService(DOC_DELETION_SERVICE_NAME, port);
 

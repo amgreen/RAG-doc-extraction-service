@@ -1,0 +1,49 @@
+TITLE: Synthetic patient clinical chart
+DOCUMENT_TYPE: medical / records
+DOCUMENT_ID: SAMPLE-MEDICAL_RECORD-026
+STATUS: SYNTHETIC / FICTIONAL TEST DATA
+DATE: 2026-11-15
+SUMMARY: A fully fictional patient chart with encounters, medications, allergies, labs, and follow-up notes; not medical advice.
+NOTE: All people, organizations, financial amounts, and records are fictional.
+
+=== PAGE 1 OF 3 ===
+1. OVERVIEW
+
+PATIENT: Synthetic Patient SP-001
+ENCOUNTER DATE: 2026-02-12
+CHIEF COMPLAINT: Routine follow-up for a fictional example patient.
+VITALS: BP 118/76 mmHg; pulse 72 bpm; temperature 36.8 C.
+ALLERGIES: None documented.
+MEDICATIONS: Sample Medication A, fictional placeholder only.
+ASSESSMENT: No urgent findings recorded in this synthetic chart.
+PLAN: Follow up with a licensed clinician as appropriate.
+
+END PAGE 1
+
+=== PAGE 2 OF 3 ===
+2. CONTEXT
+
+PATIENT: Synthetic Patient SP-002
+ENCOUNTER DATE: 2026-03-12
+CHIEF COMPLAINT: Routine follow-up for a fictional example patient.
+VITALS: BP 118/76 mmHg; pulse 72 bpm; temperature 36.8 C.
+ALLERGIES: None documented.
+MEDICATIONS: Sample Medication A, fictional placeholder only.
+ASSESSMENT: No urgent findings recorded in this synthetic chart.
+PLAN: Follow up with a licensed clinician as appropriate.
+
+END PAGE 2
+
+=== PAGE 3 OF 3 ===
+3. STAKEHOLDERS
+
+PATIENT: Synthetic Patient SP-003
+ENCOUNTER DATE: 2026-04-12
+CHIEF COMPLAINT: Routine follow-up for a fictional example patient.
+VITALS: BP 118/76 mmHg; pulse 72 bpm; temperature 36.8 C.
+ALLERGIES: None documented.
+MEDICATIONS: Sample Medication A, fictional placeholder only.
+ASSESSMENT: No urgent findings recorded in this synthetic chart.
+PLAN: Follow up with a licensed clinician as appropriate.
+
+END PAGE 3

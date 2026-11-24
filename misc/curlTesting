@@ -26,5 +26,8 @@ curl -X POST http://localhost:3000/api/data \
   -H "Content-Type: application/json" \
   -d '{"key":"value"}'
 
+// upload document
+  curl -Uri "http://localhost:3000/doc" -Method POST -ContentType "application/json" -Body '{"fileSize":32,"fileExt":"txt"}'
 
-  curl -Uri "http://localhost:3002/doc" -Method POST -ContentType "application/json" -Body '{"fileSize":32,"fileExt":"txt"}'
+// new schema
+  curl -Uri "http://localhost:3000/schemas" -Method POST -ContentType "application/json" -Body '{"docType":"new2","description":"yolo"}'

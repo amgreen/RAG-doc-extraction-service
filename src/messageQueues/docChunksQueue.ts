@@ -1,6 +1,6 @@
 import { RedisClientType, createClient, RedisArgument } from "redis";
-import { TextChunk } from "../utils/fileExtraction";
 import { IMessageQueue } from "./IMessageQueue";
+import { TextChunk } from "../types/ITextChunk";
 
 
 

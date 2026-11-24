@@ -1,0 +1,35 @@
+TITLE: Software module and code review
+DOCUMENT_TYPE: code
+DOCUMENT_ID: SAMPLE-CODE-026
+STATUS: SYNTHETIC / FICTIONAL TEST DATA
+DATE: 2026-11-15
+SUMMARY: A TypeScript document ingestion module that validates incoming file metadata, streams content, and records processing events.
+NOTE: All people, organizations, financial amounts, and records are fictional.
+
+=== PAGE 1 OF 2 ===
+1. OVERVIEW
+
+// module: src/overview.ts
+export type DocumentRecord = { id: number; name: string; status: "queued" | "ready" };
+export async function processDocument(record: DocumentRecord): Promise<string> {
+  if (!record.name.trim()) throw new Error("Missing file name");
+  const label = `${record.id}:${record.status}:${record.name}`;
+  return label;
+}
+
+
+END PAGE 1
+
+=== PAGE 2 OF 2 ===
+2. CONTEXT
+
+// module: src/context.ts
+export type DocumentRecord = { id: number; name: string; status: "queued" | "ready" };
+export async function processDocument(record: DocumentRecord): Promise<string> {
+  if (!record.name.trim()) throw new Error("Missing file name");
+  const label = `${record.id}:${record.status}:${record.name}`;
+  return label;
+}
+
+
+END PAGE 2

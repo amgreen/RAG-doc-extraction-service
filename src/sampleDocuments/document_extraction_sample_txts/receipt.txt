@@ -1,0 +1,64 @@
+TITLE: Business expense receipts
+DOCUMENT_TYPE: receipt
+DOCUMENT_ID: SAMPLE-RECEIPT-026
+STATUS: SYNTHETIC / FICTIONAL TEST DATA
+DATE: 2026-11-15
+SUMMARY: A fictional receipt bundle with itemized purchases, merchants, taxes, totals, and reimbursement notes.
+NOTE: All people, organizations, financial amounts, and records are fictional.
+
+=== PAGE 1 OF 3 ===
+1. OVERVIEW
+
+Record ID | Item / Region | Quantity | Amount (USD) | Status
+REC-01-001 | Desk lamp | 5 | 29.29 | approved
+REC-01-002 | Cable kit | 8 | 43.18 | pending
+REC-01-003 | Monitor stand | 11 | 57.06 | reconciled
+REC-01-004 | Packaging box | 14 | 70.95 | approved
+REC-01-005 | Service hours | 17 | 84.84 | pending
+REC-01-006 | North region | 20 | 98.73 | reconciled
+REC-01-007 | Desk lamp | 23 | 112.61 | approved
+REC-01-008 | Cable kit | 26 | 126.50 | pending
+REC-01-009 | Monitor stand | 29 | 140.39 | reconciled
+REC-01-010 | Packaging box | 32 | 154.28 | approved
+REC-01-011 | Service hours | 35 | 168.16 | pending
+REC-01-012 | North region | 38 | 182.05 | reconciled
+
+END PAGE 1
+
+=== PAGE 2 OF 3 ===
+2. CONTEXT
+
+Record ID | Item / Region | Quantity | Amount (USD) | Status
+REC-02-001 | Desk lamp | 5 | 29.58 | approved
+REC-02-002 | Cable kit | 8 | 43.61 | pending
+REC-02-003 | Monitor stand | 11 | 57.63 | reconciled
+REC-02-004 | Packaging box | 14 | 71.66 | approved
+REC-02-005 | Service hours | 17 | 85.68 | pending
+REC-02-006 | North region | 20 | 99.70 | reconciled
+REC-02-007 | Desk lamp | 23 | 113.73 | approved
+REC-02-008 | Cable kit | 26 | 127.75 | pending
+REC-02-009 | Monitor stand | 29 | 141.78 | reconciled
+REC-02-010 | Packaging box | 32 | 155.81 | approved
+REC-02-011 | Service hours | 35 | 169.83 | pending
+REC-02-012 | North region | 38 | 183.85 | reconciled
+
+END PAGE 2
+
+=== PAGE 3 OF 3 ===
+3. STAKEHOLDERS
+
+Record ID | Item / Region | Quantity | Amount (USD) | Status
+REC-03-001 | Desk lamp | 5 | 29.87 | approved
+REC-03-002 | Cable kit | 8 | 44.03 | pending
+REC-03-003 | Monitor stand | 11 | 58.20 | reconciled
+REC-03-004 | Packaging box | 14 | 72.36 | approved
+REC-03-005 | Service hours | 17 | 86.52 | pending
+REC-03-006 | North region | 20 | 100.68 | reconciled
+REC-03-007 | Desk lamp | 23 | 114.84 | approved
+REC-03-008 | Cable kit | 26 | 129.01 | pending
+REC-03-009 | Monitor stand | 29 | 143.17 | reconciled
+REC-03-010 | Packaging box | 32 | 157.33 | approved
+REC-03-011 | Service hours | 35 | 171.50 | pending
+REC-03-012 | North region | 38 | 185.66 | reconciled
+
+END PAGE 3

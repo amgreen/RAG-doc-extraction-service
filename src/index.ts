@@ -10,18 +10,18 @@ const port = 3000;
 const DEV_MODE = true;
 
 const limiter = rateLimit({
-  windowMs: 15 * 60 * 1000, // 1 minute
-  limit: 100,           // 100 requests per IP
+  windowMs: 60 * 1000, // 1 minute
+  limit: 300, // 250 requests per IP
   standardHeaders: "draft-8",
   legacyHeaders: false,
   message: { error: "Too many requests from this IP, please try again later" }
 });
 
-// Apply before routing to microservices
-app.use(limiter);
 if (DEV_MODE) {
   app.use(cors());
 }
+// Apply before routing to microservices
+app.use(limiter);
 // Middleware to parse JSON
 app.use(express.json());
 

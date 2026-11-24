@@ -1,0 +1,91 @@
+TITLE: Remote work experience survey
+DOCUMENT_TYPE: survey
+DOCUMENT_ID: SAMPLE-SURVEY-026
+STATUS: SYNTHETIC / FICTIONAL TEST DATA
+DATE: 2026-11-15
+SUMMARY: A fictional survey instrument with questions, response options, skip logic, and sample anonymized results.
+NOTE: All people, organizations, financial amounts, and records are fictional.
+
+=== PAGE 1 OF 2 ===
+1. OVERVIEW
+
+Q1.1: How strongly do you agree that overview is clearly documented?
+Response scale: 1 Strongly disagree; 2 Disagree; 3 Neutral; 4 Agree; 5 Strongly agree.
+Illustrative response: 2
+
+Q1.2: How strongly do you agree that overview is clearly documented?
+Response scale: 1 Strongly disagree; 2 Disagree; 3 Neutral; 4 Agree; 5 Strongly agree.
+Illustrative response: 3
+
+Q1.3: How strongly do you agree that overview is clearly documented?
+Response scale: 1 Strongly disagree; 2 Disagree; 3 Neutral; 4 Agree; 5 Strongly agree.
+Illustrative response: 4
+
+Q1.4: How strongly do you agree that overview is clearly documented?
+Response scale: 1 Strongly disagree; 2 Disagree; 3 Neutral; 4 Agree; 5 Strongly agree.
+Illustrative response: 5
+
+Q1.5: How strongly do you agree that overview is clearly documented?
+Response scale: 1 Strongly disagree; 2 Disagree; 3 Neutral; 4 Agree; 5 Strongly agree.
+Illustrative response: 1
+
+Q1.6: How strongly do you agree that overview is clearly documented?
+Response scale: 1 Strongly disagree; 2 Disagree; 3 Neutral; 4 Agree; 5 Strongly agree.
+Illustrative response: 2
+
+Q1.7: How strongly do you agree that overview is clearly documented?
+Response scale: 1 Strongly disagree; 2 Disagree; 3 Neutral; 4 Agree; 5 Strongly agree.
+Illustrative response: 3
+
+Q1.8: How strongly do you agree that overview is clearly documented?
+Response scale: 1 Strongly disagree; 2 Disagree; 3 Neutral; 4 Agree; 5 Strongly agree.
+Illustrative response: 4
+
+Q1.9: How strongly do you agree that overview is clearly documented?
+Response scale: 1 Strongly disagree; 2 Disagree; 3 Neutral; 4 Agree; 5 Strongly agree.
+Illustrative response: 5
+
+
+END PAGE 1
+
+=== PAGE 2 OF 2 ===
+2. CONTEXT
+
+Q2.1: How strongly do you agree that context is clearly documented?
+Response scale: 1 Strongly disagree; 2 Disagree; 3 Neutral; 4 Agree; 5 Strongly agree.
+Illustrative response: 3
+
+Q2.2: How strongly do you agree that context is clearly documented?
+Response scale: 1 Strongly disagree; 2 Disagree; 3 Neutral; 4 Agree; 5 Strongly agree.
+Illustrative response: 4
+
+Q2.3: How strongly do you agree that context is clearly documented?
+Response scale: 1 Strongly disagree; 2 Disagree; 3 Neutral; 4 Agree; 5 Strongly agree.
+Illustrative response: 5
+
+Q2.4: How strongly do you agree that context is clearly documented?
+Response scale: 1 Strongly disagree; 2 Disagree; 3 Neutral; 4 Agree; 5 Strongly agree.
+Illustrative response: 1
+
+Q2.5: How strongly do you agree that context is clearly documented?
+Response scale: 1 Strongly disagree; 2 Disagree; 3 Neutral; 4 Agree; 5 Strongly agree.
+Illustrative response: 2
+
+Q2.6: How strongly do you agree that context is clearly documented?
+Response scale: 1 Strongly disagree; 2 Disagree; 3 Neutral; 4 Agree; 5 Strongly agree.
+Illustrative response: 3
+
+Q2.7: How strongly do you agree that context is clearly documented?
+Response scale: 1 Strongly disagree; 2 Disagree; 3 Neutral; 4 Agree; 5 Strongly agree.
+Illustrative response: 4
+
+Q2.8: How strongly do you agree that context is clearly documented?
+Response scale: 1 Strongly disagree; 2 Disagree; 3 Neutral; 4 Agree; 5 Strongly agree.
+Illustrative response: 5
+
+Q2.9: How strongly do you agree that context is clearly documented?
+Response scale: 1 Strongly disagree; 2 Disagree; 3 Neutral; 4 Agree; 5 Strongly agree.
+Illustrative response: 1
+
+
+END PAGE 2

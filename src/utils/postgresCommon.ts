@@ -1,5 +1,6 @@
 import { Client, Pool, QueryResult } from 'pg';
 import { DocumentStatus } from '../types/DocumentStatus';
+import { Schema } from '../types/ISchema';
 
 const databaseConfig = {
     user: 'testuser',
@@ -193,12 +194,7 @@ export async function schemaIdFromDocType(docType: string): Promise<string | und
         `SELECT id FROM schemas WHERE doc_type = $1`,
         [docType]
     );
-    try {
-        console.log(result.rows[0].id);
-        return result.rows[0]?.id
-    } catch (error) {
-        return undefined;
-    }
+    return result.rows[0]?.id
 }
 
 export async function updateSchemaValues(schemaId: string, docType: string, description: string): Promise<QueryResult | undefined> {
@@ -241,6 +237,23 @@ export async function deleteSchemById(schemaId: string): Promise<QueryResult | u
     return result;
 }
 
+/**
+ * @returns the high-level schema categories (docTypes) and their descriptions. Does not include schema properties.
+ */
+export async function getAllSchemaTypes(): Promise<Partial<Schema>[]> {
+    const result = await connection.query(
+        `SELECT * FROM schemas`,
+    );
+    console.log(result.rows);
+
+    let schemas: Partial<Schema>[] = []
+    for (const row of result.rows) {
+        schemas.push({ docType: row.doc_type, description: row.description });
+    }
+
+    return schemas;
+}
+
 // ------------SCHEMA PROPERTIES------------------------------
 
 /**
@@ -257,20 +270,31 @@ export async function ensureSchemaPropertiesTable() {
     );`);
 }
 
-export async function addSchemaProperty(schemaId: string, name: string, description: string): Promise<QueryResult | undefined> {
+export async function addSchemaProperty(schemaIdOrName: string, name: string, description: string): Promise<QueryResult | undefined> {
     // don't allow modifiction of default schema.
-    if (schemaId.trim() == '1') {
+    if (schemaIdOrName.trim() == '1') {
         return undefined;
     }
 
-    // Insert a new row
+    const isInteger = schemaIdOrName.trim() !== "" && Number.isInteger(Number(schemaIdOrName));
+    if (!isInteger) {
+        // is schema docType/name
+        const getSchemaId = await schemaIdFromDocType(schemaIdOrName);
+        console.log(`converting schema named: ${schemaIdOrName} -to-> ${getSchemaId}`);
+        if (getSchemaId === undefined) {
+            return undefined;
+        }
+        schemaIdOrName = getSchemaId;
+    }
+
     const result = await connection.query(
         `INSERT INTO schema_properties (schema_id, name, description)
     VALUES ($1, $2, $3)
     RETURNING *`,
-        [schemaId, name, description]
+        [schemaIdOrName, name, description]
     );
     console.log(result.rows[0]);
+
     return result;
 }
 
@@ -395,7 +419,7 @@ export async function ensureKnowledgeBankTable() {
 
 export async function insertToKnowledgeBank(chunkId: string, structuredOutput: Record<string, string>): Promise<QueryResult | undefined> {
     const result = await connection.query(
-        `INSERT INTO knowledge_bank (chunkId, structured_output)
+        `INSERT INTO knowledge_bank (chunk_id, structured_output)
     VALUES ($1, $2)
     RETURNING *`,
         [chunkId, structuredOutput]

@@ -1,0 +1,64 @@
+TITLE: Supplier purchase order register
+DOCUMENT_TYPE: purchase / orders
+DOCUMENT_ID: SAMPLE-PURCHASE_ORDER-026
+STATUS: SYNTHETIC / FICTIONAL TEST DATA
+DATE: 2026-11-15
+SUMMARY: A fictional set of purchase orders containing vendors, line items, delivery windows, prices, and approval notes.
+NOTE: All people, organizations, financial amounts, and records are fictional.
+
+=== PAGE 1 OF 3 ===
+1. OVERVIEW
+
+Record ID | Item / Region | Quantity | Amount (USD) | Status
+PUR-01-001 | Desk lamp | 5 | 29.29 | approved
+PUR-01-002 | Cable kit | 8 | 43.18 | pending
+PUR-01-003 | Monitor stand | 11 | 57.06 | reconciled
+PUR-01-004 | Packaging box | 14 | 70.95 | approved
+PUR-01-005 | Service hours | 17 | 84.84 | pending
+PUR-01-006 | North region | 20 | 98.73 | reconciled
+PUR-01-007 | Desk lamp | 23 | 112.61 | approved
+PUR-01-008 | Cable kit | 26 | 126.50 | pending
+PUR-01-009 | Monitor stand | 29 | 140.39 | reconciled
+PUR-01-010 | Packaging box | 32 | 154.28 | approved
+PUR-01-011 | Service hours | 35 | 168.16 | pending
+PUR-01-012 | North region | 38 | 182.05 | reconciled
+
+END PAGE 1
+
+=== PAGE 2 OF 3 ===
+2. CONTEXT
+
+Record ID | Item / Region | Quantity | Amount (USD) | Status
+PUR-02-001 | Desk lamp | 5 | 29.58 | approved
+PUR-02-002 | Cable kit | 8 | 43.61 | pending
+PUR-02-003 | Monitor stand | 11 | 57.63 | reconciled
+PUR-02-004 | Packaging box | 14 | 71.66 | approved
+PUR-02-005 | Service hours | 17 | 85.68 | pending
+PUR-02-006 | North region | 20 | 99.70 | reconciled
+PUR-02-007 | Desk lamp | 23 | 113.73 | approved
+PUR-02-008 | Cable kit | 26 | 127.75 | pending
+PUR-02-009 | Monitor stand | 29 | 141.78 | reconciled
+PUR-02-010 | Packaging box | 32 | 155.81 | approved
+PUR-02-011 | Service hours | 35 | 169.83 | pending
+PUR-02-012 | North region | 38 | 183.85 | reconciled
+
+END PAGE 2
+
+=== PAGE 3 OF 3 ===
+3. STAKEHOLDERS
+
+Record ID | Item / Region | Quantity | Amount (USD) | Status
+PUR-03-001 | Desk lamp | 5 | 29.87 | approved
+PUR-03-002 | Cable kit | 8 | 44.03 | pending
+PUR-03-003 | Monitor stand | 11 | 58.20 | reconciled
+PUR-03-004 | Packaging box | 14 | 72.36 | approved
+PUR-03-005 | Service hours | 17 | 86.52 | pending
+PUR-03-006 | North region | 20 | 100.68 | reconciled
+PUR-03-007 | Desk lamp | 23 | 114.84 | approved
+PUR-03-008 | Cable kit | 26 | 129.01 | pending
+PUR-03-009 | Monitor stand | 29 | 143.17 | reconciled
+PUR-03-010 | Packaging box | 32 | 157.33 | approved
+PUR-03-011 | Service hours | 35 | 171.50 | pending
+PUR-03-012 | North region | 38 | 185.66 | reconciled
+
+END PAGE 3

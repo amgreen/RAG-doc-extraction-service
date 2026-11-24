@@ -1,0 +1,45 @@
+TITLE: Seasonal demand forecast
+DOCUMENT_TYPE: demand / forecasting
+DOCUMENT_ID: SAMPLE-DEMAND_FORECAS-026
+STATUS: SYNTHETIC / FICTIONAL TEST DATA
+DATE: 2026-11-15
+SUMMARY: A fictional demand forecast for home office supplies using baseline trends, seasonality, uncertainty, and forecast scenarios.
+NOTE: All people, organizations, financial amounts, and records are fictional.
+
+=== PAGE 1 OF 2 ===
+1. OVERVIEW
+
+Record ID | Item / Region | Quantity | Amount (USD) | Status
+DEM-01-001 | Desk lamp | 5 | 29.29 | approved
+DEM-01-002 | Cable kit | 8 | 43.18 | pending
+DEM-01-003 | Monitor stand | 11 | 57.06 | reconciled
+DEM-01-004 | Packaging box | 14 | 70.95 | approved
+DEM-01-005 | Service hours | 17 | 84.84 | pending
+DEM-01-006 | North region | 20 | 98.73 | reconciled
+DEM-01-007 | Desk lamp | 23 | 112.61 | approved
+DEM-01-008 | Cable kit | 26 | 126.50 | pending
+DEM-01-009 | Monitor stand | 29 | 140.39 | reconciled
+DEM-01-010 | Packaging box | 32 | 154.28 | approved
+DEM-01-011 | Service hours | 35 | 168.16 | pending
+DEM-01-012 | North region | 38 | 182.05 | reconciled
+
+END PAGE 1
+
+=== PAGE 2 OF 2 ===
+2. CONTEXT
+
+Record ID | Item / Region | Quantity | Amount (USD) | Status
+DEM-02-001 | Desk lamp | 5 | 29.58 | approved
+DEM-02-002 | Cable kit | 8 | 43.61 | pending
+DEM-02-003 | Monitor stand | 11 | 57.63 | reconciled
+DEM-02-004 | Packaging box | 14 | 71.66 | approved
+DEM-02-005 | Service hours | 17 | 85.68 | pending
+DEM-02-006 | North region | 20 | 99.70 | reconciled
+DEM-02-007 | Desk lamp | 23 | 113.73 | approved
+DEM-02-008 | Cable kit | 26 | 127.75 | pending
+DEM-02-009 | Monitor stand | 29 | 141.78 | reconciled
+DEM-02-010 | Packaging box | 32 | 155.81 | approved
+DEM-02-011 | Service hours | 35 | 169.83 | pending
+DEM-02-012 | North region | 38 | 183.85 | reconciled
+
+END PAGE 2

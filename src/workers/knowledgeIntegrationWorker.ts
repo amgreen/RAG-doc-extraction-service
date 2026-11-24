@@ -1,10 +1,11 @@
 import DocChunkQueue from "../messageQueues/docChunksQueue";
-import { TextChunk } from "../utils/fileExtraction";
 import { IMessageQueue } from "../messageQueues/IMessageQueue";
 import { Schema } from "../types/ISchema";
 import { getAllSchemaProperties, getDocChunksProcessed, getDocChunksTotal, getDocStatus, getSchemaFromId, incrementDocChunksProcessed, insertNewChunk, insertToKnowledgeBank, schemaIdFromDocType, updateDocStatus } from "../utils/postgresCommon";
 import { DocumentStatus } from "../types/DocumentStatus";
 import { QueryResult } from "pg";
+import { ask } from "../utils/aiUtils";
+import { TextChunk } from "../types/ITextChunk";
 
 // Call via:
 // node src/workers/knowledgeIntegrationWorker.ts worker-n
@@ -74,21 +75,27 @@ async function onStart() {
   }
 }
 
-async function processJob(data: Record<string, string>) {
+async function processJob(dataChunk: Record<string, string>) {
   // console.log(data);
   // for vectorDB:
   //  create structured output from text chunk (based on doc type)
   // These could each be their own worker phase if scale was an issue.
   try {
-    const uploadChunkResult = await uploadChunk(data); // to chunks db table.
-    const schema = await getSchemaFromType(data.docType);
+    const uploadChunkResult = await uploadChunk(dataChunk); // to chunks db table.
+    console.log(dataChunk.text.substring(0, 25) + " chunk uploaded");
+    const schema = await getSchemaFromType(dataChunk.docType);
+    console.log(dataChunk.text.substring(0, 25) + " schema retrieved: " + dataChunk.docType + ", " + schema?.docType);
     if (schema === undefined) {
       return; //throw?
     }
-    const structOut = await createStructuredOutput(schema, data);
-    const result = await uploadToKnowledgeBank(data.chunkId, structOut);
-  } catch (err) {
+    const structOut = await createStructuredOutput(schema, dataChunk);
+    console.log(dataChunk.text.substring(0, 25) + " structured output created: " + Object.keys(structOut).length);
 
+    const result = await uploadToKnowledgeBank(dataChunk.docId, dataChunk.id, structOut);
+    console.log(dataChunk.text.substring(0, 25) + " uploaded to knowledge bank.");
+
+  } catch (err) {
+    console.error(err);
   }
 
 }
@@ -111,34 +118,32 @@ async function getSchemaFromType(docType: string): Promise<Schema | undefined> {
 }
 
 async function createStructuredOutput(schema: Schema, chunkData: Record<string, string>): Promise<Record<string, string>> {
-  // TODO: Call LLM
   const structuredOutput: Record<string, string> = {}
   // If no schema properties defined (such as for default):
   if (Object.keys(schema.fields).length === 0) {
     // use only the description to create an output.
-    structuredOutput[schema.docType] = "await ask";
+    structuredOutput[schema.docType] = await ask(chunkData, schema.docType, schema.description);;
   } else {
-    for (let field of schema.fields.keys) {
-      // structuredOutput[field] = await ask(chunkData, field, schema.fields[field]);
+    for (let field of Object.keys(schema.fields)) {
+      structuredOutput[field] = await ask(chunkData, field, schema.fields[field]);
     }
   }
 
   return structuredOutput;
 }
 
-async function uploadToKnowledgeBank(chunkId: string, structuredOutput: Record<string, string>): Promise<string> {
-  // TODO: upload
+async function uploadToKnowledgeBank(docId: string, chunkId: string, structuredOutput: Record<string, string>): Promise<string> {
   const result = await insertToKnowledgeBank(chunkId, structuredOutput);
 
   // pinecone attached to events from knowledge bank db. ? create embeddings from struct output
   // add to vector db
-  incrementDocChunksProcessed(structuredOutput.docId);
+  incrementDocChunksProcessed(docId);
 
   // Mark the document as Processed if this is the last chunk.
   // DocumentStatus.Chunked indicates the document was fully chunked.
-  const currentDocStatus = Number(await getDocStatus(structuredOutput.docId)) as DocumentStatus;
-  if (currentDocStatus === DocumentStatus.Chunked && (await getDocChunksProcessed(structuredOutput.docId) === await getDocChunksTotal(structuredOutput.docId))) {
-    await updateDocStatus(structuredOutput.docId, DocumentStatus.Processed);
+  const currentDocStatus = Number(await getDocStatus(docId)) as DocumentStatus;
+  if (currentDocStatus === DocumentStatus.Chunked && (await getDocChunksProcessed(docId) === await getDocChunksTotal(docId))) {
+    await updateDocStatus(docId, DocumentStatus.Processed);
   }
   return "result";
 }

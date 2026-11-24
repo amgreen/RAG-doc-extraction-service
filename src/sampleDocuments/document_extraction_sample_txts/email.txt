@@ -1,0 +1,97 @@
+TITLE: Customer support email thread
+DOCUMENT_TYPE: email
+DOCUMENT_ID: SAMPLE-EMAIL-026
+STATUS: SYNTHETIC / FICTIONAL TEST DATA
+DATE: 2026-11-15
+SUMMARY: A fictional email chain with sender/recipient headers, timestamps, responses, and resolution details.
+NOTE: All people, organizations, financial amounts, and records are fictional.
+
+=== PAGE 1 OF 3 ===
+1. OVERVIEW
+
+From: Maya Chen <sample0@example.test>
+To: Elliot Rivera <sample1@example.test>
+Subject: RE: Overview - ticket 001
+Date: 2026-11-10 10:15 UTC
+A reviewer compared the expected behavior with the observed outcome and noted any exceptions.
+
+From: Elliot Rivera <sample1@example.test>
+To: Nina Patel <sample2@example.test>
+Subject: RE: Overview - ticket 001
+Date: 2026-11-11 10:15 UTC
+The sample illustrates how dates, amounts, identifiers, and descriptive text appear together in realistic documents.
+
+From: Nina Patel <sample2@example.test>
+To: Owen Brooks <sample3@example.test>
+Subject: RE: Overview - ticket 001
+Date: 2026-11-12 10:15 UTC
+A second pass checked consistency across sections and marked unresolved questions for follow-up.
+
+From: Owen Brooks <sample3@example.test>
+To: Samira Lewis <sample4@example.test>
+Subject: RE: Overview - ticket 001
+Date: 2026-11-13 10:15 UTC
+The document distinguishes confirmed information from assumptions so downstream extraction can preserve uncertainty.
+
+
+END PAGE 1
+
+=== PAGE 2 OF 3 ===
+2. CONTEXT
+
+From: Maya Chen <sample0@example.test>
+To: Elliot Rivera <sample1@example.test>
+Subject: RE: Context - ticket 002
+Date: 2026-11-10 10:15 UTC
+The sample illustrates how dates, amounts, identifiers, and descriptive text appear together in realistic documents.
+
+From: Elliot Rivera <sample1@example.test>
+To: Nina Patel <sample2@example.test>
+Subject: RE: Context - ticket 002
+Date: 2026-11-11 10:15 UTC
+A second pass checked consistency across sections and marked unresolved questions for follow-up.
+
+From: Nina Patel <sample2@example.test>
+To: Owen Brooks <sample3@example.test>
+Subject: RE: Context - ticket 002
+Date: 2026-11-12 10:15 UTC
+The document distinguishes confirmed information from assumptions so downstream extraction can preserve uncertainty.
+
+From: Owen Brooks <sample3@example.test>
+To: Samira Lewis <sample4@example.test>
+Subject: RE: Context - ticket 002
+Date: 2026-11-13 10:15 UTC
+The owner documented a concrete example, its expected result, and the conditions under which it may change.
+
+
+END PAGE 2
+
+=== PAGE 3 OF 3 ===
+3. STAKEHOLDERS
+
+From: Maya Chen <sample0@example.test>
+To: Elliot Rivera <sample1@example.test>
+Subject: RE: Stakeholders - ticket 003
+Date: 2026-11-10 10:15 UTC
+A second pass checked consistency across sections and marked unresolved questions for follow-up.
+
+From: Elliot Rivera <sample1@example.test>
+To: Nina Patel <sample2@example.test>
+Subject: RE: Stakeholders - ticket 003
+Date: 2026-11-11 10:15 UTC
+The document distinguishes confirmed information from assumptions so downstream extraction can preserve uncertainty.
+
+From: Nina Patel <sample2@example.test>
+To: Owen Brooks <sample3@example.test>
+Subject: RE: Stakeholders - ticket 003
+Date: 2026-11-12 10:15 UTC
+The owner documented a concrete example, its expected result, and the conditions under which it may change.
+
+From: Owen Brooks <sample3@example.test>
+To: Samira Lewis <sample4@example.test>
+Subject: RE: Stakeholders - ticket 003
+Date: 2026-11-13 10:15 UTC
+This section includes a cross-reference to an earlier record and a note about its provenance.
+
+
+END PAGE 3

@@ -1,0 +1,59 @@
+TITLE: Customer onboarding presentation
+DOCUMENT_TYPE: presentation
+DOCUMENT_ID: SAMPLE-PRESENTATION-026
+STATUS: SYNTHETIC / FICTIONAL TEST DATA
+DATE: 2026-11-15
+SUMMARY: A text export of a fictional slide presentation describing onboarding goals, milestones, product features, and KPIs.
+NOTE: All people, organizations, financial amounts, and records are fictional.
+
+=== PAGE 1 OF 2 ===
+1. OVERVIEW
+
+SLIDE 1.1: Overview — 1
+Headline: A reviewer compared the expected behavior with the observed outcome and noted any exceptions.
+Speaker note: The next review is scheduled for week 3.
+
+SLIDE 1.2: Overview — 2
+Headline: The sample illustrates how dates, amounts, identifiers, and descriptive text appear together in realistic documents.
+Speaker note: The next review is scheduled for week 4.
+
+SLIDE 1.3: Overview — 3
+Headline: A second pass checked consistency across sections and marked unresolved questions for follow-up.
+Speaker note: The next review is scheduled for week 5.
+
+SLIDE 1.4: Overview — 4
+Headline: The document distinguishes confirmed information from assumptions so downstream extraction can preserve uncertainty.
+Speaker note: The next review is scheduled for week 6.
+
+SLIDE 1.5: Overview — 5
+Headline: The owner documented a concrete example, its expected result, and the conditions under which it may change.
+Speaker note: The next review is scheduled for week 7.
+
+
+END PAGE 1
+
+=== PAGE 2 OF 2 ===
+2. CONTEXT
+
+SLIDE 2.1: Context — 1
+Headline: The sample illustrates how dates, amounts, identifiers, and descriptive text appear together in realistic documents.
+Speaker note: The next review is scheduled for week 4.
+
+SLIDE 2.2: Context — 2
+Headline: A second pass checked consistency across sections and marked unresolved questions for follow-up.
+Speaker note: The next review is scheduled for week 5.
+
+SLIDE 2.3: Context — 3
+Headline: The document distinguishes confirmed information from assumptions so downstream extraction can preserve uncertainty.
+Speaker note: The next review is scheduled for week 6.
+
+SLIDE 2.4: Context — 4
+Headline: The owner documented a concrete example, its expected result, and the conditions under which it may change.
+Speaker note: The next review is scheduled for week 7.
+
+SLIDE 2.5: Context — 5
+Headline: This section includes a cross-reference to an earlier record and a note about its provenance.
+Speaker note: The next review is scheduled for week 8.
+
+
+END PAGE 2

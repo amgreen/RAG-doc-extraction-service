@@ -1,0 +1,45 @@
+TITLE: Northstar Supply sales performance
+DOCUMENT_TYPE: sales / report
+DOCUMENT_ID: SAMPLE-SALES_REPORT-026
+STATUS: SYNTHETIC / FICTIONAL TEST DATA
+DATE: 2026-11-15
+SUMMARY: A fictional quarterly sales report with regional performance, product segments, discounts, and pipeline observations.
+NOTE: All people, organizations, financial amounts, and records are fictional.
+
+=== PAGE 1 OF 2 ===
+1. OVERVIEW
+
+Record ID | Item / Region | Quantity | Amount (USD) | Status
+SAL-01-001 | Desk lamp | 5 | 29.29 | approved
+SAL-01-002 | Cable kit | 8 | 43.18 | pending
+SAL-01-003 | Monitor stand | 11 | 57.06 | reconciled
+SAL-01-004 | Packaging box | 14 | 70.95 | approved
+SAL-01-005 | Service hours | 17 | 84.84 | pending
+SAL-01-006 | North region | 20 | 98.73 | reconciled
+SAL-01-007 | Desk lamp | 23 | 112.61 | approved
+SAL-01-008 | Cable kit | 26 | 126.50 | pending
+SAL-01-009 | Monitor stand | 29 | 140.39 | reconciled
+SAL-01-010 | Packaging box | 32 | 154.28 | approved
+SAL-01-011 | Service hours | 35 | 168.16 | pending
+SAL-01-012 | North region | 38 | 182.05 | reconciled
+
+END PAGE 1
+
+=== PAGE 2 OF 2 ===
+2. CONTEXT
+
+Record ID | Item / Region | Quantity | Amount (USD) | Status
+SAL-02-001 | Desk lamp | 5 | 29.58 | approved
+SAL-02-002 | Cable kit | 8 | 43.61 | pending
+SAL-02-003 | Monitor stand | 11 | 57.63 | reconciled
+SAL-02-004 | Packaging box | 14 | 71.66 | approved
+SAL-02-005 | Service hours | 17 | 85.68 | pending
+SAL-02-006 | North region | 20 | 99.70 | reconciled
+SAL-02-007 | Desk lamp | 23 | 113.73 | approved
+SAL-02-008 | Cable kit | 26 | 127.75 | pending
+SAL-02-009 | Monitor stand | 29 | 141.78 | reconciled
+SAL-02-010 | Packaging box | 32 | 155.81 | approved
+SAL-02-011 | Service hours | 35 | 169.83 | pending
+SAL-02-012 | North region | 38 | 183.85 | reconciled
+
+END PAGE 2
