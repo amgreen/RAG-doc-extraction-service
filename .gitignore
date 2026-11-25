@@ -8,6 +8,11 @@ node_modules/
 logs
 *.log
 
+# Documents / Mock Storage
+./src/mockBlobStorage/files/
+./src/sampleDocuments/
+
+
 # Misc
 misc/
 notes.md
