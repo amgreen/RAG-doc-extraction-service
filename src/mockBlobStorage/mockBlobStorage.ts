@@ -1,90 +1,65 @@
-// getObject putObject API from S3, uses Authorization header to certify.
-// abstracts away the signed URL
 
-// -- In Progress --
-
-// various pieces repurposed from (in lieu of npm package): https://github.com/brngdsn/ss3
-import fs from 'fs';
-import fsp from 'fs/promises';
 import path from 'path';
+import cors from "cors";
 import express, { Request, Response } from 'express';
-import { newDocumentUploaded } from '../utils/postgresCommon';
+import { newDocumentUploaded, updateDocHash } from '../utils/postgresCommon';
+import { copyFile } from 'fs/promises';
+import { hashStream } from '../utils/common';
+import { createReadStream } from 'fs';
 const app = express();
 const port = 3030;
+const DEV_MODE = true;
 
+if (DEV_MODE) {
+  app.use(cors());
+}
+
+const STORAGE_LOCATION = "./src/mockBlobStorage/files/";
 app.use(express.json());
-
-/**
- * Returns the base directory for storage.
- * Defaults to a ".s3_mock_data" folder in the current working directory,
- * but can be overridden with the S3_MOCK_STORAGE_DIR environment variable.
- */
-const getStorageDir = () =>
-  process.env.S3_MOCK_STORAGE_DIR || path.join(process.cwd(), '.s3_mock_data');
-
-/**
- * Resolves a given S3 object key into a safe file system path.
- * Throws an error if the resolved path is outside of the storage directory.
- */
-function resolvePath(key: string) {
-  const storageDir = getStorageDir();
-  const resolvedPath = path.resolve(storageDir, key);
-  const relative = path.relative(storageDir, resolvedPath);
-  if (relative.startsWith('..') || path.isAbsolute(relative)) {
-    throw new Error('Invalid key: path traversal detected.');
-  }
-  return resolvedPath;
-}
-
-/**
- * Writes the provided buffer to a file corresponding to the S3 object key.
- * Creates any necessary directories.
- *
- * @param {string} key - The S3 object key.
- * @param {Buffer} buffer - The data to store.
- */
-async function uploadFile(key: string, buffer: string | NodeJS.ArrayBufferView<ArrayBufferLike> | Iterable<string | NodeJS.ArrayBufferView<ArrayBufferLike>> | AsyncIterable<string | NodeJS.ArrayBufferView<ArrayBufferLike>>) {
-  const filePath = resolvePath(key);
-  const dir = path.dirname(filePath);
-  await fsp.mkdir(dir, { recursive: true });
-  await fsp.writeFile(filePath, buffer);
-}
-
-/**
- * Returns a readable stream for the file corresponding to the S3 object key.
- * Throws an error if the file does not exist.
- *
- * @param {string} key - The S3 object key.
- * @returns {fs.ReadStream} - A readable stream for the file.
- */
-function downloadFileStream(key: string) {
-  const filePath = resolvePath(key);
-  if (!fs.existsSync(filePath)) {
-    throw new Error('File not found');
-  }
-  return fs.createReadStream(filePath);
-}
+app.post("/upload", (req, res) => upload(req.body.sourceFile, req.body.presignedUrl, res)); // Upload Doc
+// app.get("/doc", (req, res) => createStream(req.body.sourceFile, req.body.presignedUrl, res)); // Get Doc From Blob Storage
 
 /**
  * Generate a new presigned url for users to upload their files through.
  * @param durationValid in seconds
  */
 export function generatePresignedUrl(durationValid: number = 10) {
-  return "./mockBlobStorage/files/";
+  return STORAGE_LOCATION;
 }
 
-export async function fakeUpload(filepath: string, blobStoragePath: string) {
-  // TODO
-  await newDocumentUploaded(path.basename(filepath), filepath);
+async function upload(sourceFilePath: string, presignedUrl: string, res: Response) {
+  if (!verify(sourceFilePath, presignedUrl)) {
+    res.status(400).json(`upload file or url could not be verified.`);
+    return;
+  }
+
+  const cleanFilePath = sanitize(sourceFilePath);
+  const newDestPath = path.join(presignedUrl, path.basename(cleanFilePath));
+  await copyFile(cleanFilePath, newDestPath);
+  res.status(200).json(`[${cleanFilePath}] copied to: ${newDestPath}`);
+
+  // TODO - future work, after upload - a message would be added to a queue. Then
+  // workers would validate various aspects of the doc to ensure it's well-formed and not malicious etc.
+  // However, for now we shortcut that validation and tell docService we have a doc ready for processing.
+  const docId = await newDocumentUploaded(cleanFilePath);
+  await updateDocHash(docId, await hashStream(createReadStream(newDestPath)));
 }
 
-app.get('/', (req: Request, res: Response) => {
-  res.send('cdn get file request recieved');
-});
-app.put('/', (req: Request, res: Response) => {
-  res.send('cdn upload file request recieved');
-});
+async function verify(sourceFilePath: string, presignedUrl: string) {
+  // In production, we would check the url is valid, has auth, and isn't expired.
+  if (presignedUrl != STORAGE_LOCATION) {
+    return false;
+  }
+  // TODO: other vuln verification before upload like: decompress attack, magic bytes, malicious filepath (sanitize)
+}
+
+function sanitize(sourceFilePath: string) {
+  // TODO - proper sanitization
+  return sourceFilePath;
+}
 
 app.listen(port, () => {
-  console.log(`Mock CDN (S3 Style) running at http://localhost:${port}`);
+  console.log(`Mock Blob Storage running at http://localhost:${port}`);
 });
+
+

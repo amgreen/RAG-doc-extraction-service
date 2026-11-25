@@ -11,3 +11,5 @@ get a pinecone account / apikey
 open-ai api key
 (TODO: eventually use docker compose)
 
+run from repo root (for proper paths in blob storage etc)
+

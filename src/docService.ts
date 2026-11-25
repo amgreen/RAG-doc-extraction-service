@@ -5,11 +5,12 @@ import { streamDocChunks } from './utils/fileExtraction';
 import { generatePresignedUrl } from './mockBlobStorage/mockBlobStorage';
 import { IMessageQueue } from './messageQueues/IMessageQueue';
 import DocChunkQueue from './messageQueues/docChunksQueue';
-import { ensureChunksTable, ensureDocMetadataTable, ensureKnowledgeBankTable, getAllSchemaTypes, getDocChunksProcessed, getDocChunksTotal, getDocFilepath, getSchemaFromId, incrementDocChunksTotal, newDocumentUploaded, startDocUploadedListener, updateDocStatus, updateDocType } from './utils/postgresCommon';
+import { ensureChunksTable, ensureDocMetadataTable, ensureKnowledgeBankTable, getAllSchemaTypes, getDocChunksProcessed, getDocChunksTotal, getDocFilepath, incrementDocChunksTotal, startDocUploadedListener, updateDocStatus, updateDocType } from './utils/postgresCommon';
 import { DocumentStatus } from './types/DocumentStatus';
 import { TextChunk } from './types/ITextChunk';
 import { decide } from './utils/aiUtils';
 import { errorHandler } from './utils/common';
+import { isAllowedFileFormat } from './types/AllowedFileFormats';
 const app = express();
 const port = 3002;
 
@@ -26,13 +27,16 @@ startDocUploadedListener(chunkDocument)
 
 app.use(express.json());
 
-app.post("/doc", (req, res) => getUploadUrl(req.body.fileSize, req.body.fileExt, res)); // UploadDoc
+app.post("/doc", (req, res) => getUploadUrl(req.body.fileSize, req.body.fileExt, res)); // Get Upload URL
 app.get("/doc", (req, res) => getDoc(req, res)); // GetDoc
 // UploadDoc( file url ) -> jobId / docId
 // gives out signed urls, checks for idempotency
 
 // get a doc (once it's validated)
 
+/**
+ * Gets the URL of a stored document. In production these would be the blob storage / CDN locations.
+ */
 async function getDocUrl(docId: string): Promise<string> {
     const fileLocation = await getDocFilepath(docId);
     console.log("file location >>> " + fileLocation);
@@ -55,12 +59,8 @@ function getUploadUrl(fileSize: number, fileExtension: string, res: Response): v
         return;
     }
 
-    // TODO: "generate" pre-signed url
+    // "generate" pre-signed url
     res.status(200).send(generatePresignedUrl());
-
-
-    // TESTING
-    newDocumentUploaded('fakename', "./src/sampleDocuments/mobyDick.txt"); // move out of here
 }
 
 
@@ -110,11 +110,9 @@ async function setDocStatusToChunked(docId: string) {
     }
 }
 
-function isAllowed(fileExtension: string) {
-    return true; // TODO: if file extension in accepted file formats enum
+function isAllowed(fileExtension: string): Boolean {
+    return isAllowedFileFormat(fileExtension);
 }
-
-
 
 async function getDoc(req: Request, res: Response): Promise<unknown> {
     throw new Error('Function not implemented.');

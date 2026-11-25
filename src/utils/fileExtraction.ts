@@ -1,14 +1,11 @@
-import { createHash } from "node:crypto";
 import { createReadStream } from "node:fs";
 import { extname } from "node:path";
-import { createInterface } from "node:readline";
 import { TextChunk } from "../types/ITextChunk";
+import { hash } from "./common";
 
 const TARGET_CHUNK_SIZE = 8 * 1024; // 8 KB
 
-function hash(s: string) {
-    return createHash("sha256").update(s).digest("hex")
-}
+
 
 // TODO: future work - replace chunking method with FastCDC for more reliable chunking/hashing.
 
@@ -33,6 +30,10 @@ export async function* streamDocChunks(
             return null;
     }
 }
+
+// interface DocumentExtractor {
+//     extract(filepath: string): AsyncGenerator<ExtractedBlock>;
+// }
 
 
 async function* streamFileTXT(filePath: string): AsyncGenerator<TextChunk> {

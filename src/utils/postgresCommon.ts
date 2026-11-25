@@ -1,6 +1,7 @@
 import { Client, Pool, QueryResult } from 'pg';
 import { DocumentStatus } from '../types/DocumentStatus';
 import { Schema } from '../types/ISchema';
+import path from 'node:path';
 
 const databaseConfig = {
     user: 'testuser',
@@ -33,7 +34,8 @@ export async function ensureDocMetadataTable() {
         status SMALLINT,
         doc_type TEXT,
         chunks_total INTEGER,
-        chunks_processed INTEGER
+        chunks_processed INTEGER,
+        doc_hash TEXT
     );`);
 
     // Add event triggers
@@ -62,7 +64,13 @@ export async function ensureDocMetadataTable() {
     `);
 }
 
-export async function newDocumentUploaded(filename: string, filepath: string): Promise<QueryResult> {
+/**
+ * 
+ * @param filepath 
+ * @returns the docId of the new uploaded document
+ */
+export async function newDocumentUploaded(filepath: string): Promise<string> {
+    const filename = path.basename(filepath);
     const result = await connection.query(
         `INSERT INTO doc_metadata (filename, filepath, status, chunks_total, chunks_processed)
     VALUES ($1, $2, 0, 0, 0)
@@ -71,7 +79,7 @@ export async function newDocumentUploaded(filename: string, filepath: string): P
     );
 
     console.log(result.rows[0].filename + " uploaded.");
-    return result.rows[0];
+    return result.rows[0].id;
 }
 
 async function updateDocMetadataField(docId: string, fieldName: string, value: string): Promise<QueryResult | undefined> {
@@ -120,6 +128,10 @@ export async function incrementDocChunksProcessed(docId: string): Promise<QueryR
 
 export async function updateDocType(docId: string, docType: string): Promise<QueryResult | undefined> {
     return await updateDocMetadataField(docId, "doc_type", docType)
+}
+
+export async function updateDocHash(docId: string, hash: string): Promise<QueryResult | undefined> {
+    return await updateDocMetadataField(docId, "doc_hash", hash)
 }
 
 export async function getDocFilepath(docId: string): Promise<string> {

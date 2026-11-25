@@ -268,13 +268,23 @@
     // Add a new entry here; the UI and request handler are generated automatically.
     const REQUESTS = [
       {
-        id: 'upload-doc',
-        title: 'Upload document metadata',
+        id: 'get-upload-url',
+        title: 'Get Upload Url',
         method: 'POST',
         url: 'http://localhost:3000/doc',
         fields: [
           { name: 'fileSize', type: 'number', value: 32, min: 0 },
           { name: 'fileExt', type: 'text', value: 'txt' },
+        ],
+      },
+      {
+        id: 'upload-doc',
+        title: 'Upload document metadata',
+        method: 'POST',
+        url: 'http://localhost:3030/upload',
+        fields: [
+          { name: 'sourceFile', type: 'text', value: './src/sampleDocuments/mobyDick.txt' },
+          { name: 'presignedUrl', type: 'text', value: './src/mockBlobStorage/files/' },
         ],
       },
       {

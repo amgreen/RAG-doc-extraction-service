@@ -10,7 +10,7 @@ const client = new OpenAI(
 );
 
 // For Testing:
-const USE_MOCK = false;
+const USE_MOCK = true;
 
 
 // open ai chat
