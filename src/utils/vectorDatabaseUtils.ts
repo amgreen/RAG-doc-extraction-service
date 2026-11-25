@@ -49,13 +49,12 @@ export async function addToVectorDB(chunk: Record<string, string>, structuredOut
 }
 
 export async function searchVectorDB(query: string): Promise<DocumentSearchMatch[]> {
-    // 4. Search by meaning with query text
-    // Newly upserted documents may take time to become searchable.
+    // Search by meaning with query text
     const index = pinecone.index({ host: (await getIndexModel()).host });
     const results = await index.documents.search({
-        scoreBy: [{ type: 'embed', field: 'body', query: 'healthy eating' }],
-        topK: 3,
-        includeFields: ['body', 'category'],
+        scoreBy: [{ type: 'embed', field: 'body', query: query }],
+        topK: 5,
+        includeFields: ['body', 'docName', 'docType'],
     });
     console.log(results.matches);
 

@@ -49,7 +49,7 @@ async function forward(serviceName: string, req: Request, res: Response) {
         body: ["GET", "HEAD"].includes(req.method)
           ? undefined
           : JSON.stringify(req.body),
-        signal: AbortSignal.timeout(5000)
+        signal: AbortSignal.timeout(15000)
       });
 
     const data = await response.text();

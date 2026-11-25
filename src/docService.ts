@@ -25,9 +25,6 @@ startDocUploadedListener(chunkDocument)
 
 
 app.use(express.json());
-app.get('/doc', (req: Request, res: Response) => {
-    res.send('document operation recieved');
-});
 
 app.post("/doc", (req, res) => getUploadUrl(req.body.fileSize, req.body.fileExt, res)); // UploadDoc
 app.get("/doc", (req, res) => getDoc(req, res)); // GetDoc

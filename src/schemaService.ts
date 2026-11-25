@@ -8,9 +8,6 @@ const app = express();
 const port = 3004;
 
 app.use(express.json());
-app.get('/schemas', (req: Request, res: Response) => {
-    res.send('output schemas operation recieved');
-});
 
 // Schema Service
 app.post("/schemas", (req, res) => createSchema(req.body.docType, req.body.description, res)); // New Schema

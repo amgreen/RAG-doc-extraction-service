@@ -3,13 +3,14 @@ import "dotenv/config";
 import OpenAI from "openai";
 import { TextChunk } from "../types/ITextChunk";
 import { Schema } from "../types/ISchema";
+import { DocumentSearchMatch } from "@pinecone-database/pinecone";
 
 const client = new OpenAI(
     { apiKey: process.env.OPENAI_API_KEY }
 );
 
 // For Testing:
-const USE_MOCK = true;
+const USE_MOCK = false;
 
 
 // open ai chat
@@ -86,5 +87,23 @@ export async function decide(chunk: TextChunk, schemas: Partial<Schema>[]): Prom
 
 /**
  * Used by the query service to integrate document chunks into answers.
+ * @param relevantInfo info/chunks retrieved from the vector db based on the query.
  */
-export async function ask(query: string): Promise<string> { return "" }
+export async function ask(query: string, relevantInfo: DocumentSearchMatch[]): Promise<string> {
+    if (USE_MOCK) {
+        return "mock query answer";
+    }
+
+    const input_data: string = relevantInfo.map(x => JSON.stringify(x)).join("\n\n");;
+
+    const response = await client.responses.create({
+        model: "gpt-6-luna",
+        instructions: `formulate a response to the user's query (${query}), based on the retrieved document passages / excerpts. If a passage is not relevant then don't include it.`,
+        input: input_data,
+
+    });
+
+    console.log("response: ", response.output_text);
+    return response.output_text;
+
+}

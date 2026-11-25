@@ -337,6 +337,15 @@
         url: 'http://localhost:3000/schemas/2/talkers',
         fields: [],
       },
+      {
+        id: 'ask-query',
+        title: 'Query the Knowledge Bank',
+        method: 'POST',
+        url: 'http://localhost:3000/query/',
+        fields: [
+          { name: 'query', type: 'text', value: 'What other books are mentioned in the opening text of the version we have of Moby Dick?' },
+        ],
+      },
       // Example:
       // {
       //   id: 'delete-schema', title: 'Delete schema', method: 'DELETE',
