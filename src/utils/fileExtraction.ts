@@ -5,9 +5,7 @@ import { hash } from "./common";
 
 const TARGET_CHUNK_SIZE = 8 * 1024; // 8 KB
 
-
-
-// TODO: future work - replace chunking method with FastCDC for more reliable chunking/hashing.
+// TODO: Future Improvements - replace chunking method with FastCDC for more reliable chunking/hashing.
 
 export async function* streamDocChunks(
     filePath: string
@@ -24,6 +22,8 @@ export async function* streamDocChunks(
             yield* streamFileTXT(filePath);
             return;
         case ".md":
+            yield* streamFileTXT(filePath);
+            return;
         case ".docx":
         case ".pdf":
             console.log("file type not yet supported.");
@@ -44,10 +44,6 @@ async function* streamFileTXT(filePath: string): AsyncGenerator<TextChunk> {
         highWaterMark: TARGET_CHUNK_SIZE
     });
 
-    // const lines = createInterface({
-    //     input: stream,
-    //     crlfDelay: Infinity,
-    // });
     let count = 1;
     for await (const chunk of stream) {
         yield { id: crypto.randomUUID(), text: chunk, chunkNumber: count, hash: hash(chunk) };

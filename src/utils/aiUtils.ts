@@ -51,7 +51,7 @@ export async function decide(chunk: TextChunk, schemas: Partial<Schema>[]): Prom
         return schemas[0].docType ?? "default";
     }
 
-    console.log("||||||||| decide (openai call): \n", chunk.text.substring(0, 50), schemas);
+    console.log("||||||||| decide (openai call): \n", chunk.text.substring(0, 25).trim(), schemas);
 
     let docTypeChoices = [];
     for (const schema of schemas) {

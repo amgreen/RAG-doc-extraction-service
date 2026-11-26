@@ -159,7 +159,7 @@ export async function startDocUploadedListener(doOnUploaded: (docId: string) => 
     docUploadListener.on("notification", (msg) => {
         if (msg.channel === "doc_uploaded" && msg.payload) {
             const event = JSON.parse(msg.payload);
-            console.log("Database event:", event);
+            console.log("Database event:", event.id, "doc_uploaded");
             doOnUploaded(event.id.toString());
         }
     });
@@ -234,7 +234,7 @@ export async function getSchemaFromId(schemaId: string) {
         `SELECT * FROM schemas WHERE id = $1`,
         [schemaId]
     );
-    console.log(result.rows[0]);
+    console.log("schema type: ", result.rows[0].doc_type);
     return result.rows[0];
 }
 
@@ -259,7 +259,7 @@ export async function getAllSchemaTypes(): Promise<Partial<Schema>[]> {
     const result = await connection.query(
         `SELECT * FROM schemas`,
     );
-    console.log(result.rows);
+    console.log(result.rows.map(x => x.doc_type));
 
     let schemas: Partial<Schema>[] = []
     for (const row of result.rows) {
@@ -386,7 +386,7 @@ export async function insertNewChunk(chunk: Record<string, string>): Promise<Que
     RETURNING *`,
         [chunk.id, chunk.text, chunk.chunkNumber, chunk.page, chunk.docId, chunk.hash, chunk.docType]
     );
-    console.log(result.rows[0]);
+    console.log("new chunk inserted: ", String((result.rows[0]).text).substring(0, 25).trim());
     return result;
 }
 
@@ -405,31 +405,6 @@ export async function ensureKnowledgeBankTable() {
         chunk_id UUID,
         structured_output JSONB DEFAULT '{}'
     );`);
-
-    // Add event triggers
-    // await connection.query(`
-    //     CREATE OR REPLACE FUNCTION notify_doc_uploaded()
-    //     RETURNS TRIGGER AS $$
-    //     BEGIN
-    //         PERFORM pg_notify(
-    //             'doc_uploaded',
-    //             json_build_object(
-    //                 'operation', TG_OP,
-    //                 'id', NEW.id
-    //             )::text
-    //         );
-
-    //         RETURN COALESCE(NEW, OLD);
-    //     END;
-    //     $$ LANGUAGE plpgsql;
-
-    //     DROP TRIGGER IF EXISTS doc_uploaded_trigger ON doc_metadata;
-
-    //     CREATE TRIGGER doc_uploaded_trigger
-    //     AFTER INSERT ON doc_metadata
-    //     FOR EACH ROW
-    //     EXECUTE FUNCTION notify_doc_uploaded();
-    // `);
 }
 
 export async function insertToKnowledgeBank(chunkId: string, structuredOutput: Record<string, string>): Promise<QueryResult | undefined> {
@@ -439,7 +414,7 @@ export async function insertToKnowledgeBank(chunkId: string, structuredOutput: R
     RETURNING *`,
         [chunkId, structuredOutput]
     );
-    console.log(result.rows[0]);
+    console.log("inserted into knowledge bank: ", result.rows[0].chunk_id);
     return result;
 }
 

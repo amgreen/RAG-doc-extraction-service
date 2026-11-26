@@ -4,7 +4,10 @@ import { TextChunk } from "../types/ITextChunk";
 
 
 
+
 export default class DocChunkQueue implements IMessageQueue<TextChunk> {
+    public STREAM = "chunks";
+
     endpoint: RedisClientType = this.chunkQueueEndpoint();
 
     async add(chunk: TextChunk): Promise<string> {
@@ -25,20 +28,28 @@ export default class DocChunkQueue implements IMessageQueue<TextChunk> {
             message.docType = chunk.docType;
         }
         await this.endpoint.connect();
-        const messageId = await this.endpoint.xAdd("chunks", "*", message);
+        const messageId = await this.endpoint.xAdd(this.STREAM, "*", message);
         await this.endpoint.quit();
         return messageId;
     }
 
-    async read(): Promise<string> {
-        throw new Error("Method not implemented.");
-        // group read?
+    async read(GROUP: string, CONSUMER: string, ENTRIES_RETURNED_LIMIT: number, WAIT_DELAY: number): Promise<{
+        name: any;
+        messages: any;
+    }[] | null> {
+        const results = await this.endpoint.xReadGroup(
+            GROUP,
+            CONSUMER,
+            { key: this.STREAM, id: ">" },
+            { COUNT: ENTRIES_RETURNED_LIMIT, BLOCK: WAIT_DELAY }
+        );
+        return results;
     }
 
     /**
- * In a real production system the chunk message queue would be on another host /port.
- * For simplicity we are reusing the existing redis client here.
- */
+     * In a real production system the chunk message queue would be on another host /port.
+     * For simplicity we are reusing the existing redis client here.
+     */
     chunkQueueEndpoint(): RedisClientType {
         const client: RedisClientType = createClient({
             socket: {

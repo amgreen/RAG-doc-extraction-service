@@ -15,8 +15,10 @@ if (DEV_MODE) {
 }
 
 const STORAGE_LOCATION = "./src/mockBlobStorage/files/";
+
 app.use(express.json());
-app.post("/upload", (req, res) => upload(req.body.sourceFile, req.body.presignedUrl, res)); // Upload Doc
+
+app.post("/upload", (req, res) => upload(req.body.sourceFile, req.body.presignedUrl, res)); // Upload Doc to Blob Storage
 // app.get("/doc", (req, res) => createStream(req.body.sourceFile, req.body.presignedUrl, res)); // Get Doc From Blob Storage
 
 /**
@@ -24,37 +26,89 @@ app.post("/upload", (req, res) => upload(req.body.sourceFile, req.body.presigned
  * @param durationValid in seconds
  */
 export function generatePresignedUrl(durationValid: number = 10) {
+  console.log("presigned url generated: ", STORAGE_LOCATION);
   return STORAGE_LOCATION;
 }
 
-async function upload(sourceFilePath: string, presignedUrl: string, res: Response) {
+/**
+ * Here we simulate uploading a file to blob storage. (while actually storing it locally)
+ * @returns docId of the new uploaded document.
+ */
+async function upload(sourceFilePath: string, presignedUrl: string, res: Response): Promise<string | undefined> {
   if (!verify(sourceFilePath, presignedUrl)) {
     res.status(400).json(`upload file or url could not be verified.`);
-    return;
+    return undefined;
   }
 
   const cleanFilePath = sanitize(sourceFilePath);
   const newDestPath = path.join(presignedUrl, path.basename(cleanFilePath));
   await copyFile(cleanFilePath, newDestPath);
-  res.status(200).json(`[${cleanFilePath}] copied to: ${newDestPath}`);
 
-  // TODO - future work, after upload - a message would be added to a queue. Then
-  // workers would validate various aspects of the doc to ensure it's well-formed and not malicious etc.
+  // TODO: Future Improvements - Document Validation 
+  // After upload a message would be added to a queue. Then workers would validate various aspects of the doc to ensure it's well-formed and not malicious etc.
   // However, for now we shortcut that validation and tell docService we have a doc ready for processing.
   const docId = await newDocumentUploaded(cleanFilePath);
   await updateDocHash(docId, await hashStream(createReadStream(newDestPath)));
+  res.status(200).json({ message: `[${cleanFilePath}] copied to: ${newDestPath} ---> docId: ${docId}`, docId: docId });
+
+  return docId;
 }
 
-async function verify(sourceFilePath: string, presignedUrl: string) {
-  // In production, we would check the url is valid, has auth, and isn't expired.
-  if (presignedUrl != STORAGE_LOCATION) {
+/**
+ * Verify the source file and upload location are correct and not malicious.
+ */
+async function verify(sourceFilePath: string, presignedUrl: string): Promise<Boolean> {
+  if (!checkPresignedUrlIsValid(presignedUrl)) {
     return false;
   }
-  // TODO: other vuln verification before upload like: decompress attack, magic bytes, malicious filepath (sanitize)
+
+  // Other vulnerability verification before upload.
+  return checkMagicBytes(sourceFilePath) && checkDecompressSize(sourceFilePath) && checkMaliciousFilepath(sourceFilePath);
 }
 
+/**
+ * Checks if thpresigned url is valid.
+ * @returns true if valid, false if not.
+ */
+function checkPresignedUrlIsValid(url: string): Boolean {
+  // TODO: In production we'd check the url is valid, has auth, and isn't expired.
+  return url === STORAGE_LOCATION;
+}
+
+/**
+ * Checks if this file's magic bytes match it's declared file format.
+ * @returns true if matches, false if not.
+ */
+function checkMagicBytes(sourceFilePath: string): Boolean {
+  // TODO: Future Improvements - implement
+  return true;
+}
+
+/**
+ * Checks if this file uncompressed size is much larger than expected.
+ * Known as decompression attack or ZIP attack.
+ * @returns true if ok, false if not. 
+ */
+function checkDecompressSize(sourceFilePath: string): Boolean {
+  // TODO: Future Improvements - implement
+  return true;
+}
+
+/**
+ * Checks if this file path attempts to navigate the host system etc.
+ * @returns true if ok, false if not.
+ */
+function checkMaliciousFilepath(sourceFilePath: string): Boolean {
+  // TODO: Future Improvements - implement
+  return true;
+}
+
+
+/**
+ * Removes any parts of the path that could cause issues parsing. 
+ */
 function sanitize(sourceFilePath: string) {
-  // TODO - proper sanitization
+  // TODO: Future Improvements - proper sanitization
   return sourceFilePath;
 }
 

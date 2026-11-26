@@ -14,7 +14,11 @@ import { isAllowedFileFormat } from './types/AllowedFileFormats';
 const app = express();
 const port = 3002;
 
-const FILE_UPLOAD_MAX_SIZE = 64 * 1024 * 1024 * 1024; //GB
+const FILE_UPLOAD_MAX_SIZE = 64 * 1024 * 1024 * 1024; //64 GB
+
+const DEV_TESTING_CHUNK_LIMIT = 3;
+const DEV_MODE = true;
+
 
 // Adjacent components to this service:
 const docChunksMessageQueue: IMessageQueue<TextChunk> = new DocChunkQueue();
@@ -24,15 +28,11 @@ ensureKnowledgeBankTable();
 startDocUploadedListener(chunkDocument)
 
 
-
 app.use(express.json());
 
 app.post("/doc", (req, res) => getUploadUrl(req.body.fileSize, req.body.fileExt, res)); // Get Upload URL
-app.get("/doc", (req, res) => getDoc(req, res)); // GetDoc
-// UploadDoc( file url ) -> jobId / docId
-// gives out signed urls, checks for idempotency
+app.get("/doc", (req, res) => getDoc(req, res)); // Get Doc
 
-// get a doc (once it's validated)
 
 /**
  * Gets the URL of a stored document. In production these would be the blob storage / CDN locations.
@@ -65,20 +65,23 @@ function getUploadUrl(fileSize: number, fileExtension: string, res: Response): v
 
 
 
-// Stream read a validated document, divide it into chunks and add them to a message queue to be processed.
-// (The document is also normalized while streaming it.) 
-// TODO: this function is triggered by a new validated doc, or whenever this service scans and finds a doc ready to be processed
+/**
+ * Stream read a validated document, divide it into chunks and add them to a message queue to be processed.
+ * TODO: Future Improvements - (Document normalization should occur while streaming it.) 
+ * This function is triggered by a new validated doc that is ready to be processed.
+ */
 async function chunkDocument(docId: string): Promise<void> {
     const docUrl = await getDocUrl(docId);
     const docStream = streamDocChunks(docUrl);
     let docType = undefined;
-    let fake_limit = 3;
+
+    let dev_limit = DEV_TESTING_CHUNK_LIMIT;
 
     for await (let chunk of docStream) {
         chunk.docId = docId;
         if (docType == undefined) {
             // We determine doc type by the first chunk. 
-            // If a more robust way is needed we can look at the first N chunks 
+            // If in production a more robust way is needed we can look at the first N chunks 
             // to determine docType before adding them to the queue.
             docType = await determineDocType(chunk);
             await setDocType(docId, docType);
@@ -87,18 +90,23 @@ async function chunkDocument(docId: string): Promise<void> {
 
         const itemAddedId = await docChunksMessageQueue.add(chunk);
         incrementDocChunksTotal(docId);
-        console.log(itemAddedId + " chunk created:  " + chunk.text.substring(0, 50));
+        console.log(itemAddedId + " chunk created:  " + chunk.text.substring(0, 25).trim());
 
-        fake_limit -= 1;
-        if (fake_limit == 0) {
-            break
+        // Do not process the whole doc if in dev testing mode.
+        if (DEV_MODE) {
+            dev_limit -= 1;
+            if (dev_limit == 0) {
+                break
+            }
         }
     }
     setDocStatusToChunked(docId);
 }
 
 
-
+/**
+ * Update the status (in Postgres) to indicate the document has been fully checked.
+ */
 async function setDocStatusToChunked(docId: string) {
     await updateDocStatus(docId, DocumentStatus.Chunked);
     console.log('Doc has been chunked');
@@ -119,11 +127,14 @@ async function getDoc(req: Request, res: Response): Promise<unknown> {
 }
 
 async function determineDocType(chunk: TextChunk): Promise<string> {
-    // pull all schemas and call decisions API to classify
+    // Pull all schemas and call decisions API to classify.
     const decision = await decide(chunk, await getAllSchemaTypes());
     return decision;
 }
 
+/**
+ * Set docType in the Postgres DB for the indicated document.
+ */
 async function setDocType(docId: string, docType: string) {
     await updateDocType(docId, docType);
 }
