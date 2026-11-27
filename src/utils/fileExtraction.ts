@@ -7,14 +7,23 @@ const TARGET_CHUNK_SIZE = 8 * 1024; // 8 KB
 
 // TODO: Future Improvements - replace chunking method with FastCDC for more reliable chunking/hashing.
 
+/**
+ * Stream chunks of a document via a generator and based on a TARGET_CHUNK_SIZE.
+ * 
+ * A chunk is defined in types/ITextChunk, with the key fields being populated here: 
+ * id, (chunkId)
+ * text, 
+ * chunkNumber, 
+ * hash
+ * 
+ * DocType is defined one level above in the docService flow.
+ * Support for additional document types can also be added here.
+ * Currently supports: .txt, .md,
+ */
 export async function* streamDocChunks(
     filePath: string
 ): AsyncGenerator<TextChunk> {
     const ext = extname(filePath).toLowerCase();
-
-    // stub other file formats (other funcs?)
-    // determine chunk size and fill it up then yield.
-    // just .txt for now
 
     console.log(ext);
     switch (ext) {
@@ -31,11 +40,9 @@ export async function* streamDocChunks(
     }
 }
 
-// interface DocumentExtractor {
-//     extract(filepath: string): AsyncGenerator<ExtractedBlock>;
-// }
-
-
+/**
+ * Streaming for .txt files. 
+ */
 async function* streamFileTXT(filePath: string): AsyncGenerator<TextChunk> {
 
     console.log('creating streaming file reader');

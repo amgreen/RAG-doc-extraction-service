@@ -5,6 +5,6 @@ export interface KnowledgeEntry {
     docType: string,
     chunkId: string,
     chunkHash: string,
-    fields: Record<string, string>, /* field name: llm answer*/
-    schemaVersion: number
+    fields: Record<string, string>, /* {field name: llm answer}*/
+    schemaVersion?: number
 }

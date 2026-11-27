@@ -4,7 +4,9 @@ import { TextChunk } from "../types/ITextChunk";
 
 
 
-
+/**
+ * The message queue where doc chunks are added for processing before being integrated into the knowledge bank.
+ */
 export default class DocChunkQueue implements IMessageQueue<TextChunk> {
     public STREAM = "chunks";
 

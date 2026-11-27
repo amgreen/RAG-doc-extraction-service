@@ -1,4 +1,7 @@
-
+/**
+ * This file simulates a blob storage provider such as S3 or Azure.
+ * It also includes document validation stubs for simplicity.
+ */
 import path from 'path';
 import cors from "cors";
 import express, { Request, Response } from 'express';
@@ -20,6 +23,7 @@ app.use(express.json());
 
 app.post("/upload", (req, res) => upload(req.body.sourceFile, req.body.presignedUrl, res)); // Upload Doc to Blob Storage
 // app.get("/doc", (req, res) => createStream(req.body.sourceFile, req.body.presignedUrl, res)); // Get Doc From Blob Storage
+
 
 /**
  * Generate a new presigned url for users to upload their files through.

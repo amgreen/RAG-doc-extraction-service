@@ -17,7 +17,7 @@ const port = 3002;
 const FILE_UPLOAD_MAX_SIZE = 64 * 1024 * 1024 * 1024; //64 GB
 
 const DEV_TESTING_CHUNK_LIMIT = 3;
-const DEV_MODE = true;
+const DEV_MODE = false;
 
 
 // Adjacent components to this service:
@@ -30,8 +30,21 @@ startDocUploadedListener(chunkDocument)
 
 app.use(express.json());
 
+// Requests:
 app.post("/doc", (req, res) => getUploadUrl(req.body.fileSize, req.body.fileExt, res)); // Get Upload URL
 app.get("/doc", (req, res) => getDoc(req, res)); // Get Doc
+
+
+app.use(errorHandler);
+app.listen(port, () => {
+    console.log(`Doc Service running at http://localhost:${port}`);
+});
+registerService(DOC_SERVICE_NAME, port);
+
+
+//---------------------------------------------------------------------------------------------------------
+//-------------------------------- METHODS ----------------------------------------------------------------
+//---------------------------------------------------------------------------------------------------------
 
 
 /**
@@ -139,11 +152,7 @@ async function setDocType(docId: string, docType: string) {
     await updateDocType(docId, docType);
 }
 
-app.use(errorHandler);
-app.listen(port, () => {
-    console.log(`Doc Service running at http://localhost:${port}`);
-});
-registerService(DOC_SERVICE_NAME, port);
+
 
 
 

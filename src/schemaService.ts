@@ -4,11 +4,17 @@ import { registerService } from './serviceRegistry';
 import { ensureOneItem, errorHandler } from './utils/common';
 import { addSchemaProperty, deleteAllSchemaProperties, deleteSchemaProperty, deleteSchemById, ensureSchemaPropertiesTable, ensureSchemaTable, getAllSchemaProperties, getSchemaFromId, insertNewSchema, schemaIdFromDocType, updateSchemaProperty, updateSchemaValues } from './utils/postgresCommon';
 import { QueryResult } from 'pg';
+
 const app = express();
 const port = 3004;
-
 app.use(express.json());
 
+// Create table and default schema on startup.
+ensureSchemaTable();
+ensureSchemaPropertiesTable();
+
+
+// Requests:
 // Schema Service
 app.post("/schemas", (req, res) => createSchema(req.body.docType, req.body.description, res)); // New Schema
 app.get("/schemas", (req, res) => getSchemaId(req.body.docType, res)); // Get Schema Id
@@ -21,9 +27,18 @@ app.post("/schemas/:id", (req, res) => addNewProperty(ensureOneItem(req.params.i
 app.put("/schemas/:id/:prop", (req, res) => updateProperty(ensureOneItem(req.params.id), ensureOneItem(req.params.prop), req.body.propertyDescription, res)); // Update Schema Prop
 app.delete("/schemas/:id/:prop", (req, res) => deleteProperty(ensureOneItem(req.params.id), ensureOneItem(req.params.prop), res)); // Delete Schema Prop
 
-// Create table and default schema on startup.
-ensureSchemaTable();
-ensureSchemaPropertiesTable();
+
+// Start the server:
+app.use(errorHandler);
+app.listen(port, () => {
+    console.log(`Schema Service running at http://localhost:${port}`);
+});
+registerService(SCHEMA_SERVICE_NAME, port);
+
+//---------------------------------------------------------------------------------------------------------
+//-------------------------------- METHODS ----------------------------------------------------------------
+//---------------------------------------------------------------------------------------------------------
+
 
 /**
  * Create a new schema.
@@ -89,9 +104,5 @@ async function deleteProperty(schemaId: string, propertyName: string, res: Respo
     return result;
 }
 
-app.use(errorHandler);
-app.listen(port, () => {
-    console.log(`Schema Service running at http://localhost:${port}`);
-});
-registerService(SCHEMA_SERVICE_NAME, port);
+
 

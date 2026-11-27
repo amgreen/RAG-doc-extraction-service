@@ -7,13 +7,11 @@
  */
 
 import DocChunkQueue from "../messageQueues/docChunksQueue";
-import { IMessageQueue } from "../messageQueues/IMessageQueue";
 import { Schema } from "../types/ISchema";
 import { getAllSchemaProperties, getDocChunksProcessed, getDocChunksTotal, getDocStatus, getSchemaFromId, incrementDocChunksProcessed, insertNewChunk, insertToKnowledgeBank, schemaIdFromDocType, updateDocStatus } from "../utils/postgresCommon";
 import { DocumentStatus } from "../types/DocumentStatus";
 import { QueryResult } from "pg";
 import { generateOutput } from "../utils/aiUtils";
-import { TextChunk } from "../types/ITextChunk";
 import { addToVectorDB } from "../utils/vectorDatabaseUtils";
 
 const GROUP = "knowledge-integration-workers";
@@ -58,6 +56,12 @@ async function main(): Promise<void> {
     }
   }
 }
+
+
+//---------------------------------------------------------------------------------------------------------
+//-------------------------------- METHODS ----------------------------------------------------------------
+//---------------------------------------------------------------------------------------------------------
+
 
 /**
  * Checks if group previously created, if not this function creates it.

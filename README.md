@@ -1,41 +1,59 @@
-# Schema-Driven Document Extraction Service
-Build a service that ingests documents and turns them into structured, queryable knowledge.
-The system should support multiple kinds of documents and allow types and structured outputs to be defined ahead of time rather than hard-coded into the application.
+# Knowledge Bank: A Schema-Driven Document Extraction Service
+This is a microservice architecture that ingests documents and turns them into structured, queryable knowledge.
+The system supports multiple kinds of documents and allows types and structured outputs to be defined ahead of time rather than hard-coded into the application.
 
 # Set-up
+1. DOCKER: In order to run docker commands and use Redis - make sure you have Docker installed (the Docker engine, such as Docker Desktop) and it is and open / running so containers can be run. On windows this may require wsl to be installed as well.
+Then to install all dependencies - at the repo root run:
 
-ensure you have Docker installed (the engine, such as Docker Desktop, in order to run docker commands / use redis. on windows may require wsl to be installed as well. + PostgreSql)
-and open/running (so containers can be run)
+`docker compose?`(TODO: eventually use docker compose)
 
-get a pinecone account / apikey
-open-ai api key
-(TODO: eventually use docker compose)
+2. API KEYS: Get a Pinecone[https://www.pinecone.io/] account and API key. Get an OpenAI API key as well. Add them to the .env file like so:
 
-run from repo root (for proper paths in blob storage etc)
-
-
-# key decisions and tradeoffs
-more storage of chunks for better user ex, more citable etc
+`OPENAI_API_KEY = "...add API key here..."
+PINECONE_API_KEY = "...add API key here..."`
 
 # How to run
+Run from repo root: 
+
+`npm run dev`
+
+And wait until you see several console logs that say '_ service listening on port 300X'. It can take a few seconds before all the services are running.
+(running from the repo root is required for proper paths in simulated blob storage)
+
+After everything is running, use the UI to upload documents, schemas, and query your knowledge bank.
 
 
-I logged my hours spent building out this project and it totalled (50+ hours), broken down like so: (system design: 6hr, impl: 38, polish: ?)
+# Key Decisions & Tradeoffs
+more storage of chunks for better user ex, more citable etc
+
+
+
+
+
+
+# Learning / Tech
+I logged my hours spent building out this project and it totalled [60+] hours. For fun , here's the breakdown:
+System Design / Planning: 6hr
+Implementation / Dev: 38 hr
+Polish: ?hr
+
+Familiarity with each technology:
++ TypeScript (proficient)
++ Node.js (proficient)
++ Express(familiar) 
++ Postgres (learned for this take-home)
++ Pinecone (learned for this take-home)
++ Redis (learned for this take-home)
+
 # AI Usage statement
 + I wrote all of the code personally, using AI primarily to ask questions akin to Googling/stackoverflow/debugging facilitator.
 + I used AI for generating sample documents, and the dev debug ui tool was initially ai generated, with some modification to it.
 
-# Learning / Tech used
-TypeScript (proficient), 
-Node.js (proficient), 
-Express(familiar), 
-Postgres (learned for this take-home), 
-Pinecone (learned for this take-home)
-Redis (learned for this take-home)
 
 # File Size assumptions based on
 Virus Scanning Limit: Files larger than 100 MB cannot be scanned for viruses by Google.
-General File Size Limit: You can upload individual files up to 5 TB in size, provided you have sufficient storage space in your account.
+General File Size Limit (Google?): You can upload individual files up to 5 TB in size, provided you have sufficient storage space in your account.
 postgres TEXT limit is ~1GB
 
 # Future Improvements
@@ -44,7 +62,7 @@ for prod, i would containerize via docker each microservice seperately.
 + FastCDC: but if chunks are a bit off then their hashes wont match? fastCDC somewhat mitigates this apparently. chunk by paragraph for duplication checking, but then group multiple together for llm pass.
 + Document Validation + Normalization: currently we just process the uploaded document, in production we would have to validate the document before processing it. Normalization (removing whitespace, messy inputs, etc) would then occur while streaming it into chunks.
 + Schema Versions & Updating: to gain the ability to update the knowledge bank based on user's schema changes.
-+ load balancing with ngrok, nginx, or AWS
++ Load Balancing: with ngrok, nginx, or AWS
 
 Minor improvements:
 + trigger vector db embedding creation off of insertion to knowledge bank.

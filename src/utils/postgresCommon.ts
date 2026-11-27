@@ -65,8 +65,7 @@ export async function ensureDocMetadataTable() {
 }
 
 /**
- * 
- * @param filepath 
+ * Uploads a new doc to doc_metadata and creates relevant fields.
  * @returns the docId of the new uploaded document
  */
 export async function newDocumentUploaded(filepath: string): Promise<string> {
@@ -82,6 +81,9 @@ export async function newDocumentUploaded(filepath: string): Promise<string> {
     return result.rows[0].id;
 }
 
+/** 
+ * Helper function for updating postgres fields in doc_metadata.
+ */
 async function updateDocMetadataField(docId: string, fieldName: string, value: string): Promise<QueryResult | undefined> {
     const result = await connection.query(
         `UPDATE doc_metadata
@@ -93,6 +95,9 @@ async function updateDocMetadataField(docId: string, fieldName: string, value: s
     return result;
 }
 
+/** 
+ * Helper function for incrementing postgres fields in doc_metadata, such as chunksProcessed.
+ */
 async function incrementDocMetadataField(docId: string, fieldName: string): Promise<QueryResult | undefined> {
     const result = await connection.query(
         `UPDATE doc_metadata
@@ -104,6 +109,9 @@ async function incrementDocMetadataField(docId: string, fieldName: string): Prom
     return result;
 }
 
+/** 
+ * Helper function for getting postgres fields in doc_metadata.
+ */
 export async function getDocMetadataField(docId: string, fieldName: string): Promise<QueryResult> {
     const result = await connection.query(
         `SELECT "${fieldName}" FROM doc_metadata WHERE id = $1`,
@@ -112,48 +120,81 @@ export async function getDocMetadataField(docId: string, fieldName: string): Pro
     return result.rows[0][fieldName];
 }
 
-
+/** 
+ * Updates the 'status' field in doc_metadata (postgres).
+ */
 export async function updateDocStatus(docId: string, newStatus: DocumentStatus): Promise<QueryResult | undefined> {
     const statusValue: number = newStatus;
     return await updateDocMetadataField(docId, "status", statusValue.toString())
 }
 
+/** 
+ * Increments number of chunks created for this doc (doc_metadata in postgres).
+ */
 export async function incrementDocChunksTotal(docId: string): Promise<QueryResult | undefined> {
     return await incrementDocMetadataField(docId, "chunks_total");
 }
 
+/** 
+ * Increments number of chunks processed for this doc (doc_metadata in postgres).
+ */
 export async function incrementDocChunksProcessed(docId: string): Promise<QueryResult | undefined> {
     return await incrementDocMetadataField(docId, "chunks_processed");
 }
 
+/** 
+ * Updates the document type for this doc (doc_metadata in postgres).
+ */
 export async function updateDocType(docId: string, docType: string): Promise<QueryResult | undefined> {
     return await updateDocMetadataField(docId, "doc_type", docType)
 }
 
+/** 
+ * Updates the document hash for this doc (doc_metadata in postgres).
+ */
 export async function updateDocHash(docId: string, hash: string): Promise<QueryResult | undefined> {
     return await updateDocMetadataField(docId, "doc_hash", hash)
 }
 
+/** 
+ * Gets the filepath for this doc (doc_metadata in postgres).
+ */
 export async function getDocFilepath(docId: string): Promise<string> {
     return String(await getDocMetadataField(docId, 'filepath'));
 }
 
+/** 
+ * Gets the 'status' for this doc, such as Chunked or Processed (doc_metadata in postgres).
+ */
 export async function getDocStatus(docId: string): Promise<DocumentStatus> {
     return Number(await getDocMetadataField(docId, 'status')) as DocumentStatus;
 }
 
+/** 
+ * Gets the total number of chunks created for this doc (doc_metadata in postgres).
+ */
 export async function getDocChunksTotal(docId: string): Promise<Number> {
     return Number(await getDocMetadataField(docId, 'chunks_total'));
 }
 
+/** 
+ * Gets the total number of chunks processed for this doc (doc_metadata in postgres).
+ */
 export async function getDocChunksProcessed(docId: string): Promise<Number> {
     return Number(await getDocMetadataField(docId, 'chunks_processed'));
 }
 
-export async function getDocName(docId: string): Promise<string> {
+/** 
+ * Gets the filename for this doc, such as Chunked or Processed (doc_metadata in postgres).
+ */
+export async function getDocFilename(docId: string): Promise<string> {
     return String(await getDocMetadataField(docId, 'filename'));
 }
 
+/** 
+ * Starts the event listener for document uploads and triggers doOnUpload callback when new event occurs. (doc_metadata in postgres)
+ * Helpful for kicking off chunking once a document is ready etc.
+ */
 export async function startDocUploadedListener(doOnUploaded: (docId: string) => void) {
     docUploadListener.connect();
     docUploadListener.on("notification", (msg) => {
@@ -171,6 +212,7 @@ export async function startDocUploadedListener(doOnUploaded: (docId: string) => 
 
 
 //-------------------------SCHEMA--------------------------------------------
+
 
 /**
  * Create the schemas table if it doesn't exist and insert the default schema.
@@ -192,6 +234,9 @@ export async function ensureSchemaTable() {
 
 }
 
+/** 
+ * Add a new schema. (schemas in postgres)
+ */
 export async function insertNewSchema(docType: string, description: string): Promise<QueryResult> {
     const result = await connection.query(
         `INSERT INTO schemas (doc_type, description)
@@ -204,6 +249,9 @@ export async function insertNewSchema(docType: string, description: string): Pro
     return result;
 }
 
+/** 
+ * Get the schemaId from docType. (schemas in postgres)
+ */
 export async function schemaIdFromDocType(docType: string): Promise<string | undefined> {
     const result = await connection.query(
         `SELECT id FROM schemas WHERE doc_type = $1`,
@@ -212,6 +260,9 @@ export async function schemaIdFromDocType(docType: string): Promise<string | und
     return result.rows[0]?.id
 }
 
+/** 
+ * Update a schema, just name and/or description, not schema properties. Schema properties is handled by updateSchemaProperty. (schemas in postgres)
+ */
 export async function updateSchemaValues(schemaId: string, docType: string, description: string): Promise<QueryResult | undefined> {
     // don't allow modifiction of default schema.
     if (schemaId.trim() == '1') {
@@ -225,10 +276,13 @@ export async function updateSchemaValues(schemaId: string, docType: string, desc
     RETURNING *`,
         [schemaId, docType, description]
     );
-    console.log(result);
+    console.log(`schema updated: ${result.rows[0].doc_type}`);
     return result;
 }
 
+/** 
+ * Get a schema (name + description) from a schemaId. (schemas in postgres)
+ */
 export async function getSchemaFromId(schemaId: string) {
     const result = await connection.query(
         `SELECT * FROM schemas WHERE id = $1`,
@@ -238,6 +292,10 @@ export async function getSchemaFromId(schemaId: string) {
     return result.rows[0];
 }
 
+/** 
+ * Delete a schema (name + description) from a schemaId. (schemas in postgres)
+ * Make sure to delete the associated schema properties as well with deleteAllSchemaProperties.
+ */
 export async function deleteSchemById(schemaId: string): Promise<QueryResult | undefined> {
     // don't allow modifiction of default schema.
     if (schemaId.trim() == '1') {
@@ -253,6 +311,7 @@ export async function deleteSchemById(schemaId: string): Promise<QueryResult | u
 }
 
 /**
+ * Get all schemas defined by the user (just names + descriptions). (schemas in postgres)
  * @returns the high-level schema categories (docTypes) and their descriptions. Does not include schema properties.
  */
 export async function getAllSchemaTypes(): Promise<Partial<Schema>[]> {
@@ -269,7 +328,9 @@ export async function getAllSchemaTypes(): Promise<Partial<Schema>[]> {
     return schemas;
 }
 
+
 // ------------SCHEMA PROPERTIES------------------------------
+
 
 /**
  * Create the schemas properties table if it doesn't exist and insert the default schema.
@@ -285,6 +346,9 @@ export async function ensureSchemaPropertiesTable() {
     );`);
 }
 
+/** 
+ * Add a new schema property. (schema_properties in postgres)
+ */
 export async function addSchemaProperty(schemaIdOrName: string, name: string, description: string): Promise<QueryResult | undefined> {
     // don't allow modifiction of default schema.
     if (schemaIdOrName.trim() == '1') {
@@ -313,6 +377,9 @@ export async function addSchemaProperty(schemaIdOrName: string, name: string, de
     return result;
 }
 
+/** 
+ * Update a schema property. (schema_properties in postgres)
+ */
 export async function updateSchemaProperty(schemaId: string, name: string, description: string): Promise<QueryResult> {
     const result = await connection.query(
         `UPDATE schema_properties
@@ -324,6 +391,9 @@ export async function updateSchemaProperty(schemaId: string, name: string, descr
     return result;
 }
 
+/** 
+ * Delete a schema property. (schema_properties in postgres)
+ */
 export async function deleteSchemaProperty(schemaId: string, name: string): Promise<QueryResult> {
     const result = await connection.query(
         `DELETE FROM schema_properties
@@ -334,6 +404,9 @@ export async function deleteSchemaProperty(schemaId: string, name: string): Prom
     return result;
 }
 
+/** 
+ * Get all schema properties for a specified schema. (schema_properties in postgres)
+ */
 export async function getAllSchemaProperties(schemaId: string): Promise<Record<string, string>> {
     const result = await connection.query(
         `SELECT * FROM schema_properties
@@ -349,6 +422,9 @@ export async function getAllSchemaProperties(schemaId: string): Promise<Record<s
     return props;
 }
 
+/** 
+ * Delete all schema properties for a specified schema. (schema_properties in postgres)
+ */
 export async function deleteAllSchemaProperties(schemaId: string): Promise<QueryResult> {
     const result = await connection.query(
         `DELETE FROM schema_properties
@@ -360,8 +436,8 @@ export async function deleteAllSchemaProperties(schemaId: string): Promise<Query
 }
 
 
-
 //-------------------------CHUNKS----------------------------------------------
+
 
 /**
  * Create the chunks table. id is chunkId.
@@ -379,6 +455,9 @@ export async function ensureChunksTable() {
     );`);
 }
 
+/** 
+ * Add a new chunk of a document. (chunks in postgres)
+ */
 export async function insertNewChunk(chunk: Record<string, string>): Promise<QueryResult | undefined> {
     const result = await connection.query(
         `INSERT INTO chunks (id, text, chunk_number, page, doc_id, hash, doc_type)
@@ -389,8 +468,6 @@ export async function insertNewChunk(chunk: Record<string, string>): Promise<Que
     console.log("new chunk inserted: ", String((result.rows[0]).text).substring(0, 25).trim());
     return result;
 }
-
-
 
 
 //-------------------------KNOWLEDGE BANK----------------------------------------------
@@ -407,6 +484,9 @@ export async function ensureKnowledgeBankTable() {
     );`);
 }
 
+/** 
+ * Add a new entry to the Knowledge Bank. (knowledge_bank in postgres)
+ */
 export async function insertToKnowledgeBank(chunkId: string, structuredOutput: Record<string, string>): Promise<QueryResult | undefined> {
     const result = await connection.query(
         `INSERT INTO knowledge_bank (chunk_id, structured_output)

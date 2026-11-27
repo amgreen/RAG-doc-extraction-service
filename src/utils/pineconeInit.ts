@@ -1,3 +1,8 @@
+/** 
+ * One time setup of the Pinecone index. (per start-up / npm run)
+ * This is where details of what gets embedded in the vector db and by which model are set.
+*/
+
 import "dotenv/config";
 import { Pinecone } from "@pinecone-database/pinecone";
 import { VECTOR_DB_INDEX_NAME } from "./Constants";
@@ -9,8 +14,6 @@ if (!apiKey) {
 let pinecone: Pinecone = new Pinecone({
     apiKey: apiKey
 });
-
-
 // If true, reset the Pinecone state each run. for development.
 const FRESH_START = true;
 

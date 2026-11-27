@@ -24,11 +24,34 @@ if (DEV_MODE) {
 app.use(limiter);
 // Middleware to parse JSON.
 app.use(express.json());
-
 // Basic route for testing.
 app.get('/', (req: Request, res: Response) => {
   res.send('API Gateway: Welcome to [Your Company\'s] Knowledge Bank!');
 });
+
+
+// Delegates incoming requests to other microservices here:
+// Schema Service
+app.use("/schemas", (req, res) => forward(SCHEMA_SERVICE_NAME, req, res)); // All Schema Requests (CRUD)
+// Doc Service / Doc Deletion Service
+app.post("/doc", (req, res) => forward(DOC_SERVICE_NAME, req, res)); // Upload New Doc
+app.get("/doc", (req, res) => forward(DOC_SERVICE_NAME, req, res)); // Get Uploaded Doc
+app.delete("/doc", (req, res) => forward(DOC_DELETION_SERVICE_NAME, req, res)); // Delete Doc in Knowledge Bank
+// Query Service
+app.use("/query", (req, res) => forward(QUERY_SERVICE_NAME, req, res)); // Query Knowledge Bank
+// Job Tracker Service
+app.use("/jobs", (req, res) => forward(JOB_TRACKER_SERVICE_NAME, req, res)); // Check Job Item
+
+
+// Start the server:
+app.listen(port, () => {
+  console.log(`Server running at http://localhost:${port}`);
+});
+
+
+//---------------------------------------------------------------------------------------------------------
+//-------------------------------- METHODS ----------------------------------------------------------------
+//---------------------------------------------------------------------------------------------------------
 
 /**
  * Forwards a request to this gateway to the indicated microservice.
@@ -62,22 +85,3 @@ async function forward(serviceName: string, req: Request, res: Response) {
     res.status(502).json({ error: "Service unavailable" + err });
   }
 }
-
-// Delegates incoming requests to other microservices here:
-
-// Schema Service
-app.use("/schemas", (req, res) => forward(SCHEMA_SERVICE_NAME, req, res)); // All Schema Requests (CRUD)
-// Doc Service / Doc Deletion Service
-app.post("/doc", (req, res) => forward(DOC_SERVICE_NAME, req, res)); // Upload New Doc
-app.get("/doc", (req, res) => forward(DOC_SERVICE_NAME, req, res)); // Get Uploaded Doc
-app.delete("/doc", (req, res) => forward(DOC_DELETION_SERVICE_NAME, req, res)); // Delete Doc in Knowledge Bank
-// Query Service
-app.use("/query", (req, res) => forward(QUERY_SERVICE_NAME, req, res)); // Query Knowledge Bank
-// Job Tracker Service
-app.use("/jobs", (req, res) => forward(JOB_TRACKER_SERVICE_NAME, req, res)); // Check Job Item
-
-
-// Start the server
-app.listen(port, () => {
-  console.log(`Server running at http://localhost:${port}`);
-});
