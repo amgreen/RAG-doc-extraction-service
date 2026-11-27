@@ -1,19 +1,24 @@
-# Knowledge Bank: A Schema-Driven Document Extraction Service
+# Knowledge Bank
+"A Schema-Driven Document Extraction Service"
+
+### Overview
 This is a microservice architecture that ingests documents and turns them into structured, queryable knowledge.
 The system supports multiple kinds of documents and allows types and structured outputs to be defined ahead of time rather than hard-coded into the application.
 
-# Set-up
+## Set-up
 1. DOCKER: In order to run docker commands and use Redis - make sure you have Docker installed (the Docker engine, such as Docker Desktop) and it is and open / running so containers can be run. On windows this may require wsl to be installed as well.
 Then to install all dependencies - at the repo root run:
 
 `docker compose?`(TODO: eventually use docker compose)
 
-2. API KEYS: Get a Pinecone[https://www.pinecone.io/] account and API key. Get an OpenAI API key as well. Add them to the .env file like so:
+2. API KEYS: Get a [Pinecone](https://www.pinecone.io/) account and API key. Get an [OpenAI](https://openai.com/) API key as well. Add them to the .env file like so:
 
-`OPENAI_API_KEY = "...add API key here..."
-PINECONE_API_KEY = "...add API key here..."`
+```
+OPENAI_API_KEY = "...add API key here..."   
+PINECONE_API_KEY = "...add API key here..."
+```
 
-# How to run
+## How to run
 Run from repo root: 
 
 `npm run dev`
@@ -24,15 +29,15 @@ And wait until you see several console logs that say '_ service listening on por
 After everything is running, use the UI to upload documents, schemas, and query your knowledge bank.
 
 
-# Key Decisions & Tradeoffs
+## Key Decisions & Tradeoffs
 more storage of chunks for better user ex, more citable etc
+![Architecture Diagram](./DocExtractionSysDesign.excalidraw.png)
 
 
 
 
 
-
-# Learning / Tech
+## Learning / Tech
 I logged my hours spent building out this project and it totalled [60+] hours. For fun , here's the breakdown:
 System Design / Planning: 6hr
 Implementation / Dev: 38 hr
@@ -46,17 +51,17 @@ Familiarity with each technology:
 + Pinecone (learned for this take-home)
 + Redis (learned for this take-home)
 
-# AI Usage statement
+## AI Usage statement
 + I wrote all of the code personally, using AI primarily to ask questions akin to Googling/stackoverflow/debugging facilitator.
 + I used AI for generating sample documents, and the dev debug ui tool was initially ai generated, with some modification to it.
 
 
-# File Size assumptions based on
+## File Size assumptions based on
 Virus Scanning Limit: Files larger than 100 MB cannot be scanned for viruses by Google.
 General File Size Limit (Google?): You can upload individual files up to 5 TB in size, provided you have sufficient storage space in your account.
 postgres TEXT limit is ~1GB
 
-# Future Improvements
+## Future Improvements
 To make production ready:
 for prod, i would containerize via docker each microservice seperately.
 + FastCDC: but if chunks are a bit off then their hashes wont match? fastCDC somewhat mitigates this apparently. chunk by paragraph for duplication checking, but then group multiple together for llm pass.
