@@ -1,8 +1,9 @@
-import express, { Request, Response } from 'express';
+import express, { Response } from 'express';
 import { BLOB_STORAGE, DOC_DELETION_SERVICE_NAME } from './utils/Constants';
 import { discoverService, registerService } from './serviceRegistry';
-import { ParsedQs } from 'qs';
 import { ensureOneItem, errorHandler } from './utils/common';
+import { deleteAllChunks, deleteKnowledgeEntries } from './utils/postgresCommon';
+import { deleteEmbeddings } from './utils/vectorDatabaseUtils';
 
 const app = express();
 const port = 3003;
@@ -24,6 +25,9 @@ registerService(DOC_DELETION_SERVICE_NAME, port);
 //---------------------------------------------------------------------------------------------------------
 
 
+/**
+ * Remove all traces of a specified document from the knowledge bank / storage / databases. (via docId) 
+ */
 async function removeDoc(docId: string, res: Response): Promise<undefined> {
      // Remove from Doc Storage
      const blobStorageEndpoint = await discoverService(BLOB_STORAGE);
@@ -32,10 +36,15 @@ async function removeDoc(docId: string, res: Response): Promise<undefined> {
      });
 
      // Remove from chunks, save chunk ids as result.
+     const removedChunkIds = await deleteAllChunks(docId);
 
-     // Remove knowledge entries based on chunk ids.
+     if (removedChunkIds) {
+          // Remove knowledge entries based on chunk ids.
+          await deleteKnowledgeEntries(removedChunkIds);
 
-     // Remove from vectorDB (all with a certain docId)
+          // Remove from vectorDB (all with a certain docId)
+          await deleteEmbeddings(removedChunkIds);
+     }
 
      res.status(200).json(`document {${docId}} and associated chunks removed from all databases.`);
 

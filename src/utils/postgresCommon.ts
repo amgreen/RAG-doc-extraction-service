@@ -498,6 +498,25 @@ export async function insertNewChunk(chunk: Record<string, string>): Promise<Que
     return result;
 }
 
+/**
+ * Deletes all chunks from a specified doc id.
+ * @returns the chunkIds of the chunks deleted.
+ */
+export async function deleteAllChunks(docId: string): Promise<string[] | undefined> {
+    const result = await connection.query(
+        `DELETE FROM chunks 
+    WHERE doc_id = $1
+    RETURNING id`,
+        [docId]
+    );
+
+    console.log(`deleted [${result.rowCount}] chunks for docId ${docId}.`);
+    if (result.rowCount === 0) {
+        return undefined;
+    }
+    return result.rows.map(x => x.id);
+}
+
 
 //-------------------------KNOWLEDGE BANK----------------------------------------------
 
@@ -525,6 +544,25 @@ export async function insertToKnowledgeBank(chunkId: string, structuredOutput: R
     );
     console.log("inserted into knowledge bank: ", result.rows[0].chunk_id);
     return result;
+}
+
+/**
+ * Deletes all entries from a the knowledge bank with specified chunk ids.
+ * @returns the ids of the entries deleted. (different than chunk ids)
+ */
+export async function deleteKnowledgeEntries(chunkIds: string[]): Promise<string[] | undefined> {
+    const result = await connection.query(
+        `DELETE FROM knowledge_bank 
+    WHERE chunk_id = ANY($1)
+    RETURNING id`,
+        [chunkIds]
+    );
+
+    console.log(`deleted [${result.rowCount}] entries in the knowledge bank.`);
+    if (result.rowCount === 0) {
+        return undefined;
+    }
+    return result.rows.map(x => x.id);
 }
 
 

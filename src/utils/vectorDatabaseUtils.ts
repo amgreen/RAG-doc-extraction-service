@@ -1,5 +1,5 @@
 import "dotenv/config";
-import { DocumentSearchMatch, Index, IndexModel, Pinecone, RecordMetadata } from "@pinecone-database/pinecone";
+import { DeleteDocumentsResponse, DocumentSearchMatch, Index, IndexModel, Pinecone, RecordMetadata } from "@pinecone-database/pinecone";
 import { TextChunk } from "../types/ITextChunk";
 import { getDocFilename } from "./postgresCommon";
 import { VECTOR_DB_INDEX_NAME } from "./Constants";
@@ -73,4 +73,20 @@ export async function searchVectorDB(query: string): Promise<DocumentSearchMatch
     console.log(results.matches);
 
     return results.matches;
+}
+
+/**
+ * Delete stored embeddings based on the docId.
+ */
+export async function deleteEmbeddings(chunkIds: string[]): Promise<undefined | DeleteDocumentsResponse> {
+    if (chunkIds.length === 0) {
+        return undefined;
+    }
+    const index = pinecone.index({ host: (await getIndexModel()).host });
+    const results = await index.documents.delete({
+        ids: chunkIds
+    });
+
+    console.log(`embeddings deleted.`);
+    return results;
 }
