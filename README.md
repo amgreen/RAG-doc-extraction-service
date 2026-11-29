@@ -23,7 +23,8 @@ Run from repo root:
 
 `npm run dev`
 
-And wait until you see several console logs that say '_ service listening on port 300X'. It can take a few seconds before all the services are running.
+And wait until you see several console logs that say '_ service running at http://localhost:30XX
+...'. It can take a few seconds before all the services are running.
 (running from the repo root is required for proper paths in simulated blob storage)
 
 After everything is running, use the UI to upload documents, schemas, and query your knowledge bank.
@@ -31,14 +32,12 @@ After everything is running, use the UI to upload documents, schemas, and query 
 
 ## Key Decisions & Tradeoffs
 more storage of chunks for better user ex, more citable etc
-![Architecture Diagram](./DocExtractionSysDesign.excalidraw.png)
-
-
-
+![Architecture Diagram](./ArchitectureDiagramRefined.png)
+(Diagram represents the ideal production system, the prototype does not 100% mirror it)
 
 
 ## Learning / Tech
-I logged my hours spent building out this project and it totalled [60+] hours. For fun , here's the breakdown:
+I logged my hours spent building out this project and it totalled [60+] hours. For fun, here's the breakdown:
 System Design / Planning: 6hr
 Implementation / Dev: 38 hr
 Polish: ?hr
@@ -52,8 +51,8 @@ Familiarity with each technology:
 + Redis (learned for this take-home)
 
 ## AI Usage statement
-+ I wrote all of the code personally, using AI primarily to ask questions akin to Googling/stackoverflow/debugging facilitator.
-+ I used AI for generating sample documents, and the dev debug ui tool was initially ai generated, with some modification to it.
++ I wrote nearly all the code personally, using AI primarily to ask questions akin to Googling / Stackoverflow / and as a debugging facilitator.
++ I used AI for a few small snippets and to generate: the frontend ui, sample documents, and the dev debug ui tool (which I then modified).
 
 
 ## File Size assumptions based on

@@ -62,6 +62,13 @@
       align-items: start;
     }
 
+    #batchRequestsPanel {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
+      gap: 12px;
+      align-items: start;
+    }
+
     .panel {
       background: #141c29;
       border: 1px solid #2a3547;
@@ -256,7 +263,12 @@
       </div><span class="pill">DEV TOOLS</span>
     </div>
     <div id="requestPanels"></div>
-    <button id="batchCreateSchemas">Batch Create Schemas</button>
+    <div id="batchRequestsPanel">
+      <button id="batchCreateSchemas">Batch Create Schemas</button>
+      <button id="batchUploadDocs" onmouseover="document.getElementById('getFiles').style.display = 'block'"
+        onmouseout="document.getElementById('getFiles').style.display = 'none'">Batch Upload Docs
+        <input id="getFiles" type="file" webkitdirectory onchange="listFiles(this)" style="display: none;"></button>
+    </div>
     <div class="console">
       <div class="consolebar"><strong>Response console</strong><button class="clear" id="clear">Clear</button></div>
       <pre id="output">Ready. Send a request to see its response.</pre>
@@ -719,6 +731,13 @@
         operations.push(newSchemaProp);
       }
 
+      await doOperations(operations);
+
+      log(`Batch Schema Requests DONE.`);
+
+    }
+
+    async function doOperations(operations, delayDuration = 0) {
       for (const config of operations) {
         log(`starting op: ${config.method} ${config.url} ${config.fields[0].value}`);
         const response = await fetch(config.url, {
@@ -733,11 +752,38 @@
         log(`finishing op: ${config.method} ${config.url} ${config.fields[0].value}`);
 
 
-        // await delay(650);
+        await delay(delayDuration);
 
         log(config.title, response.status);
       }
-      log(`Batch Schema Requests DONE.`);
+    }
+
+    function listFiles(input) {
+      const paths = [...input.files].map(f => f.webkitRelativePath);
+      console.log(paths);
+      return paths;
+    }
+
+    async function batchUploadDocuments() {
+
+      const operations = [];
+      const uploadDocOp = { ...REQUESTS.find(x => x.id === "upload-doc") };
+
+      // Define behavior
+      const docDefs = listFiles(document.getElementById('getFiles'));
+
+      for (const filename of docDefs) {
+        const newDocOp = { ...uploadDocOp };
+        newDocOp.fields = [
+          { name: 'sourceFile', type: 'text', value: './src/sampleDocuments/' + filename },
+          { name: 'presignedUrl', type: 'text', value: './src/mockBlobStorage/files/' },
+        ];
+        operations.push(newDocOp);
+      }
+
+      await doOperations(operations, 300);
+
+      log(`Batch Upload Requests DONE.`);
 
     }
 
@@ -745,6 +791,8 @@
 
     document.getElementById("batchCreateSchemas")
       .addEventListener("click", batchCreateSchemas);
+    document.getElementById("batchUploadDocs")
+      .addEventListener("click", batchUploadDocuments);
 
     for (const config of REQUESTS) $('requestPanels').append(renderRequest(config));
     $('clear').onclick = () => {

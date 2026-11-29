@@ -11,6 +11,25 @@ export default class DocChunkQueue implements IMessageQueue<TextChunk> {
     public STREAM = "chunks";
 
     endpoint: RedisClientType = this.chunkQueueEndpoint();
+    constructor() {
+        this.connect();
+
+        // Ensure graceful shutdown
+        process.once("SIGINT", () => this.shutdown());
+        process.once("SIGTERM", () => this.shutdown());
+    }
+
+    public async connect() {
+        if (!this.endpoint.isOpen) {
+            await this.endpoint.connect();
+        }
+    }
+
+    public async disconnect() {
+        if (this.endpoint.isOpen) {
+            await this.endpoint.quit();
+        }
+    }
 
     async add(chunk: TextChunk): Promise<string> {
         let message: Record<string, RedisArgument> = { id: chunk.id, text: chunk.text, chunkNumber: chunk.chunkNumber.toString() };
@@ -29,10 +48,9 @@ export default class DocChunkQueue implements IMessageQueue<TextChunk> {
         if (chunk.docType) {
             message.docType = chunk.docType;
         }
-        await this.endpoint.connect();
         const messageId = await this.endpoint.xAdd(this.STREAM, "*", message);
-        await this.endpoint.quit();
         return messageId;
+
     }
 
     async read(GROUP: string, CONSUMER: string, ENTRIES_RETURNED_LIMIT: number, WAIT_DELAY: number): Promise<{
@@ -63,4 +81,11 @@ export default class DocChunkQueue implements IMessageQueue<TextChunk> {
         return client;
     }
 
+
+    async shutdown() {
+        await this.disconnect();
+        console.log("doc chunk queue connection shut down gracefully.")
+        process.exit(0);
+    }
 }
+

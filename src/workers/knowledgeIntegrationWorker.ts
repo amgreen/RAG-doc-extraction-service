@@ -68,7 +68,7 @@ async function main(): Promise<void> {
  */
 async function onStart() {
 
-  await docChunksMessageQueue.endpoint.connect();
+  await docChunksMessageQueue.connect();
 
   // Create group once
   try {
@@ -177,13 +177,13 @@ async function uploadToKnowledgeBank(docId: string, chunkId: string, structuredO
  */
 function handleShutdowns() {
   process.on("SIGTERM", async () => {
-    await docChunksMessageQueue.endpoint.quit();
+    await docChunksMessageQueue.disconnect();
     console.log("knowledge integration workers shut down gracefully.")
     process.exit(0);
   });
 
   process.on("SIGINT", async () => {
-    await docChunksMessageQueue.endpoint.quit();
+    await docChunksMessageQueue.disconnect();
     console.log("knowledge integration workers shut down gracefully.")
     process.exit(0);
   });
