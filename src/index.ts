@@ -36,7 +36,7 @@ app.use("/schemas", (req, res) => forward(SCHEMA_SERVICE_NAME, req, res)); // Al
 // Doc Service / Doc Deletion Service
 app.post("/doc", (req, res) => forward(DOC_SERVICE_NAME, req, res)); // Upload New Doc
 app.get("/doc", (req, res) => forward(DOC_SERVICE_NAME, req, res)); // Get Uploaded Doc
-app.delete("/doc", (req, res) => forward(DOC_DELETION_SERVICE_NAME, req, res)); // Delete Doc in Knowledge Bank
+app.delete("/doc/:id", (req, res) => forward(DOC_DELETION_SERVICE_NAME, req, res)); // Delete Doc in Knowledge Bank
 // Query Service
 app.use("/query", (req, res) => forward(QUERY_SERVICE_NAME, req, res)); // Query Knowledge Bank
 // Job Tracker Service

@@ -81,6 +81,24 @@ export async function newDocumentUploaded(filepath: string): Promise<string> {
     return result.rows[0].id;
 }
 
+/**
+ * Deletes doc from doc_metadata.
+ */
+export async function deleteDoc(docId: string): Promise<string | undefined[]> {
+    const result = await connection.query(
+        `DELETE FROM doc_metadata 
+    WHERE id = $1
+    RETURNING id, filepath`,
+        [docId]
+    );
+
+    console.log(result.rowCount != 0 ? `Document with docId = [${docId}], deleted.` : `no row found with docId = [${docId}].`);
+    if (result.rowCount === 0) {
+        return [undefined, undefined];
+    }
+    return [result.rows[0].id, result.rows[0].filepath];
+}
+
 /** 
  * Helper function for updating postgres fields in doc_metadata.
  */
@@ -112,12 +130,23 @@ async function incrementDocMetadataField(docId: string, fieldName: string): Prom
 /** 
  * Helper function for getting postgres fields in doc_metadata.
  */
-export async function getDocMetadataField(docId: string, fieldName: string): Promise<QueryResult> {
+export async function getDocMetadataField(docId: string, fieldName: string): Promise<QueryResult | undefined> {
     const result = await connection.query(
         `SELECT "${fieldName}" FROM doc_metadata WHERE id = $1`,
         [docId]
     );
+
+    if (result.rowCount === 0) {
+        return undefined;
+    }
     return result.rows[0][fieldName];
+}
+
+/** 
+ * Does the document still exist (or was it deleted from the service).
+ */
+export async function doesDocExist(docId: string): Promise<boolean> {
+    return await getDocMetadataField(docId, 'filepath') != undefined;
 }
 
 /** 

@@ -67,6 +67,7 @@ for prod, i would containerize via docker each microservice seperately.
 + Document Validation + Normalization: currently we just process the uploaded document, in production we would have to validate the document before processing it. Normalization (removing whitespace, messy inputs, etc) would then occur while streaming it into chunks.
 + Schema Versions & Updating: to gain the ability to update the knowledge bank based on user's schema changes.
 + Load Balancing: with ngrok, nginx, or AWS
++ Durable Operations Queue: before doing any important multi-step action, first add all the steps to a durable queue that can survive crashes / shutdowns. Remove steps from the queue as they are completed. Then if an action stops mid-way, for whatever reason, we can resume the remaining actions. (such as deleting all chunks / embeddings of a document from the various DBs)
 
 Minor improvements:
 + trigger vector db embedding creation off of insertion to knowledge bank.

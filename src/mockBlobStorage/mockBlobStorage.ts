@@ -5,10 +5,12 @@
 import path from 'path';
 import cors from "cors";
 import express, { Request, Response } from 'express';
-import { newDocumentUploaded, updateDocHash } from '../utils/postgresCommon';
-import { copyFile } from 'fs/promises';
-import { hashStream } from '../utils/common';
+import { deleteDoc, getDocFilepath, newDocumentUploaded, updateDocHash } from '../utils/postgresCommon';
+import { copyFile, rm } from 'fs/promises';
+import { ensureOneItem, hashStream } from '../utils/common';
 import { createReadStream } from 'fs';
+import { registerService } from '../serviceRegistry';
+import { BLOB_STORAGE } from '../utils/Constants';
 const app = express();
 const port = 3030;
 const DEV_MODE = true;
@@ -23,6 +25,7 @@ app.use(express.json());
 
 app.post("/upload", (req, res) => upload(req.body.sourceFile, req.body.presignedUrl, res)); // Upload Doc to Blob Storage
 // app.get("/doc", (req, res) => createStream(req.body.sourceFile, req.body.presignedUrl, res)); // Get Doc From Blob Storage
+app.delete("/remove/:id", (req, res) => removeDocumentFromStorage(ensureOneItem(req.params.id), res)); // Remove a Doc from Blob Storage
 
 
 /**
@@ -51,11 +54,22 @@ async function upload(sourceFilePath: string, presignedUrl: string, res: Respons
   // TODO: Future Improvements - Document Validation 
   // After upload a message would be added to a queue. Then workers would validate various aspects of the doc to ensure it's well-formed and not malicious etc.
   // However, for now we shortcut that validation and tell docService we have a doc ready for processing.
-  const docId = await newDocumentUploaded(cleanFilePath);
+  const docId = await newDocumentUploaded(newDestPath);
   await updateDocHash(docId, await hashStream(createReadStream(newDestPath)));
   res.status(200).json({ message: `[${cleanFilePath}] copied to: ${newDestPath} ---> docId: ${docId}`, docId: docId });
 
   return docId;
+}
+
+/**
+ * This function is responsible for deleting the file from storage (local "blob" and postgres doc_metadata)
+ */
+async function removeDocumentFromStorage(docId: string, res: Response) {
+  const filepath = await getDocFilepath(docId);
+  // Delete from "blob storage"
+  const result = await deleteDoc(docId);
+  await rm(filepath, { force: true });
+  res.status(200).json(`document {${docId}[${filepath}] removed from storage.`);
 }
 
 /**
@@ -119,5 +133,6 @@ function sanitize(sourceFilePath: string) {
 app.listen(port, () => {
   console.log(`Mock Blob Storage running at http://localhost:${port}`);
 });
+registerService(BLOB_STORAGE, port);
 
 

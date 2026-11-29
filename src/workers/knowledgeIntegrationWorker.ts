@@ -8,7 +8,7 @@
 
 import DocChunkQueue from "../messageQueues/docChunksQueue";
 import { Schema } from "../types/ISchema";
-import { getAllSchemaProperties, getDocChunksProcessed, getDocChunksTotal, getDocStatus, getSchemaFromId, incrementDocChunksProcessed, insertNewChunk, insertToKnowledgeBank, schemaIdFromDocType, updateDocStatus } from "../utils/postgresCommon";
+import { doesDocExist, getAllSchemaProperties, getDocChunksProcessed, getDocChunksTotal, getDocFilepath, getDocStatus, getSchemaFromId, incrementDocChunksProcessed, insertNewChunk, insertToKnowledgeBank, schemaIdFromDocType, updateDocStatus } from "../utils/postgresCommon";
 import { DocumentStatus } from "../types/DocumentStatus";
 import { QueryResult } from "pg";
 import { generateOutput } from "../utils/aiUtils";
@@ -89,6 +89,11 @@ async function onStart() {
 async function processJob(dataChunk: Record<string, string>) {
   // These could each be their own worker phase if scale was an issue.
   try {
+    // Short circuit if document was deleted or ingestion cancelled first
+    if (!(await doesDocExist(dataChunk.docId))) {
+      console.log("###### document no longer exists or ingestion cancelled.");
+    }
+
     const uploadChunkResult = await uploadChunk(dataChunk); // to chunks db table.
     console.log(dataChunk.text.substring(0, 25).trim() + " chunk uploaded");
     const schema = await getSchemaFromType(dataChunk.docType);

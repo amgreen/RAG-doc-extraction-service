@@ -6,11 +6,12 @@
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "start": "node dist/index.js",
-    "dev": "npm run registry-init & npm run postgres-init & npm run pinecone-init & concurrently \"npm run api-gateway\" \"npm run doc-service\" \"npm run query-service\" \"npm run schema-service\" \"npm run workers\"",
+    "dev": "npm run registry-init & npm run postgres-init & npm run pinecone-init & npm run clear-blob-storage & concurrently \"npm run api-gateway\" \"npm run doc-service\" \"npm run query-service\" \"npm run schema-service\" \"npm run doc-delete-service\" \"npm run workers\"",
     "api-gateway": "ts-node src/index.ts",
     "doc-service": "ts-node src/docService.ts",
     "query-service": "ts-node src/queryService.ts",
     "schema-service": "ts-node src/schemaService.ts",
+    "doc-delete-service": "ts-node src/docDeletionService.ts",
     "delete-prev-registry": "docker rm -f redis-service-registry || true",
     "new-registry": "docker run -d --name redis-service-registry -p 6379:6379 -p 8001:8001 redis:7",
     "registry-init": "npm run delete-prev-registry & npm run new-registry && echo \nService Registry Cache Initialized (Redis)",
@@ -18,6 +19,7 @@
     "new-postgres-db": "docker run -d --name local-postgres -e POSTGRES_USER=testuser -e POSTGRES_PASSWORD=test -e POSTGRES_DB=docs_db -p 5432:5432 --tmpfs /var/lib/postgresql/data postgres:17 -d postgres:17",
     "postgres-init": "npm run delete-prev-postgres & npm run new-postgres-db && echo \nPostgres local DB Initialized",
     "pinecone-init": "tsx src/utils/pineconeInit.ts",
+    "clear-blob-storage": "rmdir /s /q src\\mockBlobStorage\\files && mkdir src\\mockBlobStorage\\files",
     "workers": "tsx src/workers/knowledgeIntegrationWorker.ts worker-1",
     "build": "tsc"
   },
