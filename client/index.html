@@ -75,10 +75,18 @@
                     </div>
                 </div>
                 <div class="panel">
-                    <h2 id="selectedTitle">Properties</h2>
-                    <p id="selectedDesc">Select a schema to manage its extraction fields.</p>
-                    <div id="schemaEdit">
+                    <div class="schema-header">
+                        <h2 id="selectedTitle">Properties</h2>
+
+                        <button id="schemaEditButton" class="hidden" type="button" title="Edit schema"
+                            aria-label="Edit schema">
+                            <span class="edit-icon">&#x270F;</span>
+                        </button>
                     </div>
+
+                    <p id="selectedDesc">Select a schema to manage its extraction fields.</p>
+
+                    <div id="schemaEdit"></div>
                     <form id="newProp" class="hidden">
                         <label for="propName">Name</label>
                         <input id="propName" required placeholder="e.g. findings">

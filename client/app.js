@@ -187,14 +187,35 @@ function renderSchemas() {
     }
 }
 function renderProperties() {
+    $('selectedTitle').classList.remove('hidden');
+    $('selectedDesc').classList.remove('hidden');
+
     const schema = selectedSchema();
+
     $('selectedTitle').textContent = schema?.name ?? 'Properties';
-    $('selectedDesc').textContent = schema?.description ?? 'Select a schema to manage its extraction fields.';
+    $('selectedDesc').textContent = schema?.description
+        ?? 'Select a schema to manage its extraction fields.';
+
     $('newProp').classList.toggle('hidden', !schema);
+    $('schemaEditButton').classList.toggle('hidden', !schema);
+
     $('schemaEdit').replaceChildren();
     $('props').replaceChildren();
+
     if (!schema) return;
-    $('schemaEdit').append(button('Edit schema', () => showEditor($('schemaEdit'), schema, (name, description) => updateSchema(schema, name, description), true)));
+
+    $('schemaEditButton').onclick = () => {
+        $('selectedTitle').classList.add('hidden');
+        $('selectedDesc').classList.add('hidden');
+        $('schemaEditButton').classList.add('hidden');
+
+        showEditor(
+            $('schemaEdit'),
+            schema,
+            (name, description) => updateSchema(schema, name, description),
+            true
+        );
+    };
     for (const property of schema.properties) {
         const item = element('div', null, 'item');
         const row = element('div', null, 'row');
@@ -239,7 +260,14 @@ function showEditor(host, item, commit, rename) {
     descriptionInput.required = true;
     descriptionInput.setAttribute('aria-label', 'Description');
     const saveButton = element('button', 'Save changes', 'primary');
-    form.append(element('label', rename ? 'Name' : 'Name (fixed by API)'), nameInput, element('label', 'Description'), descriptionInput, saveButton, button('Cancel', () => form.remove()));
+    form.append(element('label', rename ? 'Name' : 'Name (fixed by API)'), nameInput, element('label', 'Description'), descriptionInput, saveButton, button('Cancel', () => {
+        form.remove();
+
+        if (host.id === 'schemaEdit') {
+            renderProperties();
+        }
+    }));
+
     form.onsubmit = event => {
         event.preventDefault();
         busy(saveButton, async () => {
@@ -323,6 +351,7 @@ function setSettings(open) {
 function resetStorage() {
     if (!confirm('Reset local history and onboarding? Backend data will not be deleted.')) return;
     localStorage.removeItem(STORAGE_KEY);
+    localStorage.removeItem(THEME_KEY);
     location.reload();
 }
 async function health() {
@@ -334,6 +363,18 @@ async function health() {
         $('status').textContent = 'Gateway offline';
         $('statusDot').classList.remove('online');
     }
+}
+
+function setTheme(theme) {
+    localStorage.setItem(THEME_KEY, theme);
+    document.documentElement.dataset.theme = theme;
+
+    window.dispatchEvent(new Event('themechange'));
+}
+
+function loadTheme() {
+    const theme = localStorage.getItem(THEME_KEY) || "blue";
+    document.documentElement.dataset.theme = theme;
 }
 
 // Event registration ---------------------------------------------------------
@@ -389,19 +430,6 @@ function initialize() {
     render();
     health();
     setInterval(health, 30000);
-}
-
-
-function setTheme(theme) {
-    localStorage.setItem(THEME_KEY, theme);
-    document.documentElement.dataset.theme = theme;
-
-    window.dispatchEvent(new Event('themechange'));
-}
-
-function loadTheme() {
-    const theme = localStorage.getItem(THEME_KEY) || "green";
-    document.documentElement.dataset.theme = theme;
 }
 
 loadTheme();
