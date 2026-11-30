@@ -39,10 +39,14 @@ PINECONE_API_KEY = "...add API key here..."
 ## How to Run
 Run from repo root: 
 `npm start`
+
+
 <br>
-The startup script initializes Redis, PostgreSQL, Pinecone, and local blob storage, launches the backend microservices and workers, and opens the frontend in the default browser.
+
+The startup script initializes Redis, PostgreSQL, Pinecone, and local blob storage, launches the backend microservices and workers, and opens the frontend in the default browser. After everything is running, the UI client should open - Use the client to upload documents, schemas, and query your knowledge bank. 
+
+
 <br>
-After everything is running, the UI client should open. Use the client to upload documents, schemas, and query your knowledge bank. 
 
 >[!IMPORTANT]
  Grant this project access for file uploads by **selecting the 'sandbox' folder** when in the Upload tab.<br> 
@@ -53,9 +57,9 @@ Startup resets local database and storage state.
 
 >[!NOTE] 
 Make sure the following ports are open: 6379 (Redis), 5432 (PostgreSQL), 3000 (API Gateway), 3030 (Mock Blob Storage), 3000-3005 (microservices)
-
-
 <br>
+
+
 ---
 
 
