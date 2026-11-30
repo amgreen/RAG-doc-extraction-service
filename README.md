@@ -1,5 +1,5 @@
 # Knowledge Bank
-"A Schema-Driven Document Extraction Service"
+*A Schema-Driven Document Extraction Service*
 
 ### Overview
 This is a microservice architecture that ingests documents and turns them into structured, queryable knowledge.
@@ -8,16 +8,18 @@ The system supports multiple kinds of documents and allows types and structured 
 ![Knowledge Bank Screenshot](./ScreenshotOfUI2.png)
 
 
+<br>
+
 
 ## Setup
-This repo was developed and tested using Windows 11, and Git Bash (Git for Windows). In case more detailed version info is required, check the [Versions] section.
+This repo was developed and tested using Windows 11, and Git Bash (Git for Windows). In case more detailed version info is required, check the [Versions](#versions) section.
 
 1. **Install and run Docker Desktop**
     + In order to run docker commands and use Redis/Postgres - make sure you have Docker installed (the Docker engine, such as Docker Desktop) and it is and open / running so containers can be run. On windows this may require wsl to be installed as well.
 
 2. **Install Git for Windows and open *Git Bash*** 
-    + This is needed for some of the npm scripts since Git Bash automatically adds its Unix utilities to the terminal's `PATH`.
-    + ![Git Bash Screenshot](./ScreenshotOfGitBash.png)
+    + Use Git bash to run future commands. Git Bash is needed for some of the npm scripts since it automatically adds its Unix utilities to the terminal's `PATH`.
+    + <img src="./ScreenshotOfGitBash.png" alt="Git Bash Screenshot" width="200px"/>
 
 3. **Install Dependencies**
     + At the repo root, run `npm ci` to install all dependencies.
@@ -37,7 +39,8 @@ Run from repo root:
 `npm start`
 
 After everything is running, the UI client should open. Use the client to upload documents, schemas, and query your knowledge bank. 
-[!IMPORTANT]: Grant this project access for file uploads by **selecting the 'sandbox' folder** when in the Upload tab. *(running from the repo root is required for proper paths in simulated blob storage)*
+
+>[!IMPORTANT]: Grant this project access for file uploads by **selecting the 'sandbox' folder** when in the Upload tab. *(running from the repo root is required for proper paths in simulated blob storage)*
 
 in the console logs it should say `_ service running at http://localhost:30XX...`. It can take a few seconds before all the services are running.
 
@@ -48,8 +51,10 @@ Make sure the following ports are open: 6379 (Redis), 5432 (PostgreSQL), 3000 (A
 ## Notes
 The startup script initializes Redis, PostgreSQL, Pinecone, and local blob storage, launches the backend microservices and workers, and opens the frontend in the default browser.
 
-[!NOTE] Startup resets local database and storage state.
+>[!NOTE] 
+Startup resets local database and storage state.
 
+<br>
 ---
 
 
@@ -64,12 +69,14 @@ more storage of chunks for better user ex, more citable etc
 the main things to notice are (text excerpts are kept in order to provide more elucidation/specific detial/sourcing to the user with the answer)
 
 
+<br>
+
 
 ## Learning / Tech
-I logged my hours spent building out this project and it totalled **[60+] hours**. For fun, here's the breakdown:
-- System Design / Planning: 6hr
-- Implementation / Dev: 38 hr
-- Polish: ?20hr
+I logged my hours spent building out this project and it totalled ***[60+] hours***. For fun, here's the breakdown:
+- System Design / Planning: *6hr*
+- Implementation / Dev: *38 hr*
+- Polish: *?20hr*
 
 Familiarity with each technology:
 + TypeScript (proficient)
@@ -92,6 +99,8 @@ Familiarity with each technology:
 + Schema properties: Postgres TEXT limit is ~1GB
 
 
+<br>
+
 
 ## Future Improvements
 For Production-Ready:
@@ -113,9 +122,11 @@ Minor Improvements:
 
 
 ## Versions
-+ Node.js   (v24.21.0)
-+ npm       (11.19.0)
-+ git       (2.47.1.windows.1)
-+ Docker    (version 29.9.2, build a82e528)
-+ Postgres  (17.11-1.pgdg13+2)
-+ Redis     (7.4.12)
+| Dependency | Version |
+|------------|---------|
+| Node.js | *v24.21.0* |
+| npm | *11.19.0* |
+| Git | *2.47.1.windows.1* |
+| Docker | *29.9.2 (build a82e528)* |
+| Postgres | *17.11-1.pgdg13+2* |
+| Redis | *7.4.12* |
