@@ -74,6 +74,7 @@ function renderProperties() {
     $('selectedDesc').textContent = schema?.description
         ?? 'Select a schema to manage its extraction fields.';
 
+    $('schemaPropDividerLine').classList.toggle('hidden', !schema);
     $('newProp').classList.toggle('hidden', !schema);
     $('schemaEditButton').classList.toggle('hidden', !schema);
 
@@ -208,11 +209,12 @@ const sampleFiles = [
 function renderSampleCarousel() {
     $('sampleStrip').replaceChildren();
     for (const [title, filename, category] of sampleFiles) {
-        const card = button('', () => uploadSample(filename), 'sample-card');
+        const card = button('', () => filename === 'mobyDick.txt' ? uploadSample(filename, SAMPLE_PATH) : uploadSample(filename), 'sample-card');
         card.append(element('div', '▤', 'file-icon'), element('strong', title), element('small', category + ' · TXT'));
         $('sampleStrip').append(card);
     }
 }
+
 async function generateSampleBank() {
     let errors = 0;
     for (const definition of samples) {
@@ -228,13 +230,45 @@ async function generateSampleBank() {
         await new Promise(resolve => setTimeout(resolve, 200));
     }
     const documents = [
-        ['meeting.txt', 'Meeting: Atlas project. Maya and Leo agreed to launch the pilot on May 12. Leo will prepare the test plan by May 5.'],
-        ['research.md', '# Urban gardens\nResearch question: Do rooftop gardens reduce surface temperatures?\nMethod: Compare shaded and unshaded roofs.\nFinding: Shaded roofs were cooler in this fictional sample.'],
-        ['invoice.txt', 'Invoice KB-001\nVendor: Atlas Studio\nAmount due: $450\nDue date: June 15, 2027.']
+        'blueprint.txt',
+        'book.txt',
+        'business_proposal.txt',
+        'code.txt',
+        'contract.txt',
+        'dataset.txt',
+        'demand_forecasting.txt',
+        'educational_material.txt',
+        'email.txt',
+        'essay.txt',
+        'financial_statement.txt',
+        'inventory_report.txt',
+        'invoice.txt',
+        'legal_document.txt',
+        'marketing_material.txt',
+        'medical_records.txt',
+        'meeting_conversation.txt',
+        'mixed.txt',
+        'news_article.txt',
+        'other.txt',
+        'policy_procedure.txt',
+        'presentation.txt',
+        'product_requirements_spec.txt',
+        'project_plan.txt',
+        'purchase_orders.txt',
+        'receipt.txt',
+        'research_paper.txt',
+        'resume.txt',
+        'sales_report.txt',
+        'shipping_document.txt',
+        'survey.txt',
+        'technical_documentation.txt',
+        'user_manual.txt',
+        'war_plans.txt'
     ];
-    for (const [name, content] of documents) {
-        if (state.docs.some(doc => doc.name === name)) continue;
-        try { await upload(new File([content], name, { type: 'text/plain' })); }
+
+    for (const filename of documents) {
+        // if (state.docs.some(doc => doc.name === filename)) continue;
+        try { await uploadSample(filename); }
         catch (error) { errors++; notify(error.message); }
     }
     notify(errors ? `Sample batch finished with ${errors} errors` : 'Sample bank generated');

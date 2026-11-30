@@ -441,9 +441,9 @@ async function upload(file) {
     recordUpload(file.name, file.size, data);
 }
 
-async function uploadSample(filename) {
+async function uploadSample(filename, sourceDir = "src/sampleDocuments/document_extraction_sample_txts/") {
     const data = await request('upload-doc', {
-        sourceFile: SAMPLE_PATH + filename,
+        sourceFile: sourceDir + filename,
         presignedUrl: BLOB_PATH
     });
 

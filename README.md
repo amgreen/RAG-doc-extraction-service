@@ -5,6 +5,8 @@
 This is a microservice architecture that ingests documents and turns them into structured, queryable knowledge.
 The system supports multiple kinds of documents and allows types and structured outputs to be defined ahead of time rather than hard-coded into the application.
 
+![Knowledge Bank Screenshot](./ScreenshotOfUI.png)
+
 ## Set-up
 This repo was developed and tested using Windows 11, and Git Bash (Git for Windows). In case more detailed version info is required, check the Version section.
 
@@ -80,6 +82,7 @@ Minor improvements:
 + generate each structured output field in parallel for performance improvement.
 + images extraction
 + docType determined by first N chunks
++ client UI reads from current backend state instead of relying on localStorage.
 
 ## Versions
 Node.js	(v24.21.0)

@@ -65,7 +65,7 @@
                     </h2>
                     <form id="newSchema">
                         <label for="schemaName">Name</label>
-                        <input id="schemaName" required placeholder="e.g. research paper">
+                        <input id="schemaName" required placeholder="A document type">
                         <label for="schemaDesc">Description</label>
                         <textarea id="schemaDesc" required placeholder="Describe this document type">
 </textarea>
@@ -85,12 +85,14 @@
                     </div>
 
                     <p id="selectedDesc">Select a schema to manage its extraction fields.</p>
+                    <hr id="schemaPropDividerLine">
+                    </hr>
 
                     <div id="schemaEdit"></div>
                     <form id="newProp" class="hidden">
-                        <label for="propName">Name</label>
-                        <input id="propName" required placeholder="e.g. findings">
-                        <label for="propDesc">Description</label>
+                        <label for="propName">New Property Name</label>
+                        <input id="propName" required placeholder="e.g. authors">
+                        <label for="propDesc">New Property Description</label>
                         <textarea id="propDesc" required placeholder="What should be extracted?">
 </textarea>
                         <button class="primary spaced">＋ Add property</button>
