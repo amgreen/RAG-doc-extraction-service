@@ -6,12 +6,18 @@ This is a microservice architecture that ingests documents and turns them into s
 The system supports multiple kinds of documents and allows types and structured outputs to be defined ahead of time rather than hard-coded into the application.
 
 ## Set-up
+This repo was developed and tested using Windows 11, and Git Bash (Git for Windows). In case more detailed version info is required, check the Version section.
+
+
+
 1. DOCKER: In order to run docker commands and use Redis - make sure you have Docker installed (the Docker engine, such as Docker Desktop) and it is and open / running so containers can be run. On windows this may require wsl to be installed as well.
 Then to install all dependencies - at the repo root run:
 
 `docker compose?`(TODO: eventually use docker compose)
 
-2. API KEYS: Get a [Pinecone](https://www.pinecone.io/) account and API key. Get an [OpenAI](https://openai.com/) API key as well. Add them to the .env file like so:
+2. run `npm ci` to install all dependencies.
+
+3. API KEYS: Get a [Pinecone](https://www.pinecone.io/) account and API key. Get an [OpenAI](https://openai.com/) API key as well. Add them to the .env file like so:
 
 ```
 OPENAI_API_KEY = "...add API key here..."   
@@ -20,14 +26,15 @@ PINECONE_API_KEY = "...add API key here..."
 
 ## How to run
 Run from repo root: 
+`npm start`
 
-`npm run dev`
-
-And wait until you see several console logs that say '_ service running at http://localhost:30XX
-...'. It can take a few seconds before all the services are running.
+And wait until you see several console logs that say 
+`_ service running at http://localhost:30XX...`. It can take a few seconds before all the services are running.
 (running from the repo root is required for proper paths in simulated blob storage)
 
-After everything is running, use the UI to upload documents, schemas, and query your knowledge bank.
+After everything is running, the UI client should open. Use the client to upload documents, schemas, and query your knowledge bank.
+
+Make sure the following ports are open: 6379 (Redis), 5432 (PostgreSQL), 3000 (API Gateway), 3030 (Mock Blob Storage), 3000-3005 (microservices)
 
 
 ## Key Decisions & Tradeoffs
@@ -74,3 +81,11 @@ Minor improvements:
 + generate each structured output field in parallel for performance improvement.
 + images extraction
 + docType determined by first N chunks
+
+## Versions
+Node.js	(v24.21.0)
+npm	(11.19.0)
+git (2.47.1.windows.1)
+Docker	(version 29.9.2, build a82e528)
+    Postgres (17.11-1.pgdg13+2)
+    Redis (7.4.12)

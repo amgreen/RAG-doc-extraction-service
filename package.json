@@ -5,8 +5,11 @@
   "main": "index.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "start": "node dist/index.js",
-    "dev": "npm run registry-init & npm run postgres-init & npm run pinecone-init & npm run clear-blob-storage & concurrently \"npm run api-gateway\" \"npm run doc-service\" \"npm run query-service\" \"npm run schema-service\" \"npm run doc-delete-service\" \"npm run workers\"",
+    "start": "npm run prod",
+    "prod": "npm run backend-init && concurrently --raw \"npm run start-services\" \"sleep 5 && npm run open-dev-ui\"",
+    "dev": "npm run backend-init & npm run start-services",
+    "backend-init": "npm run registry-init & npm run postgres-init & npm run pinecone-init & npm run clear-blob-storage",
+    "start-services": "concurrently --names api_gateway,docService,queryService,schemaService,deleteService,...workers... \"npm run api-gateway\" \"npm run doc-service\" \"npm run query-service\" \"npm run schema-service\" \"npm run doc-delete-service\" \"npm run workers\"",
     "api-gateway": "ts-node src/index.ts",
     "doc-service": "ts-node src/docService.ts",
     "query-service": "ts-node src/queryService.ts",
@@ -20,6 +23,7 @@
     "postgres-init": "npm run delete-prev-postgres & npm run new-postgres-db && echo \nPostgres local DB Initialized",
     "pinecone-init": "tsx src/utils/pineconeInit.ts",
     "clear-blob-storage": "rmdir /s /q src\\mockBlobStorage\\files && mkdir src\\mockBlobStorage\\files",
+    "open-dev-ui": "start \"\" \"devDebugUI.html\"",
     "workers": "tsx src/workers/knowledgeIntegrationWorker.ts worker-1",
     "build": "tsc"
   },
