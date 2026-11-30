@@ -12,13 +12,13 @@ The system supports multiple kinds of documents and allows types and structured 
 
 
 ## Setup
-This repo was developed and tested using Windows 11, and Git Bash (Git for Windows). In case more detailed version info is required, check the [Versions](#versions) section.
+This repo was developed and tested using Windows 11, and Git Bash (Git for Windows). If seeing issues, check the [Versions](#versions) section.
 
 1. **Install and run Docker Desktop**
-    + In order to run docker commands and use Redis/Postgres - make sure you have Docker installed (the Docker engine, such as Docker Desktop) and it is and open / running so containers can be run. On windows this may require wsl to be installed as well.
+    + To run docker commands and use Redis/Postgres, install Docker (the Docker engine, such as Docker Desktop) open it so containers can be run. On windows this may require you to install wsl (Windows Subsystem for Linux) too.
 
 2. **Install Git for Windows and open *Git Bash*** 
-    + Use Git bash to run future commands. Git Bash is needed for some of the npm scripts since it automatically adds its Unix utilities to the terminal's `PATH`.
+    + Use Git Bash to run future commands. Git Bash is needed for some of the npm scripts since it automatically adds its Unix utilities to the terminal's `PATH`.
     + <img src="./ScreenshotOfGitBash.png" alt="Git Bash Screenshot" width="200px"/>
 
 3. **Install Dependencies**
@@ -32,7 +32,7 @@ OPENAI_API_KEY = "...add API key here..."
 PINECONE_API_KEY = "...add API key here..."
 ```
 
-
+<br>
 
 ## How to Run
 Run from repo root: 
@@ -40,19 +40,19 @@ Run from repo root:
 
 After everything is running, the UI client should open. Use the client to upload documents, schemas, and query your knowledge bank. 
 
->[!IMPORTANT]: Grant this project access for file uploads by **selecting the 'sandbox' folder** when in the Upload tab. *(running from the repo root is required for proper paths in simulated blob storage)*
+>[!IMPORTANT]
+ Grant this project access for file uploads by **selecting the 'sandbox' folder** when in the Upload tab. 
+ *(running from the repo root is required for proper paths in simulated blob storage)*
 
-in the console logs it should say `_ service running at http://localhost:30XX...`. It can take a few seconds before all the services are running.
-
-Make sure the following ports are open: 6379 (Redis), 5432 (PostgreSQL), 3000 (API Gateway), 3030 (Mock Blob Storage), 3000-3005 (microservices)
-
-
-
-## Notes
+>[!NOTE] 
 The startup script initializes Redis, PostgreSQL, Pinecone, and local blob storage, launches the backend microservices and workers, and opens the frontend in the default browser.
 
 >[!NOTE] 
 Startup resets local database and storage state.
+
+>[!NOTE] 
+Make sure the following ports are open: 6379 (Redis), 5432 (PostgreSQL), 3000 (API Gateway), 3030 (Mock Blob Storage), 3000-3005 (microservices)
+
 
 <br>
 ---
@@ -86,13 +86,13 @@ Familiarity with each technology:
 + Pinecone (learned for this take-home)
 + Redis (learned for this take-home)
 
-
+<br>
 
 ## AI Usage statement
 + **Backend:** I wrote nearly all the code personally, using AI primarily to ask questions akin to Googling / Stackoverflow / and as a debugging facilitator.
 + **Frontend:** I used AI to generate the frontend UI (with much personal direction, modification, and iteration), sample documents, and the dev debug ui tool (which I then modified).
 
-
+<br>
 
 ## File Sizes
 + Max File Upload Size: 64GB (for reference the full text of Moby Dick is ~1.4 MB)
@@ -119,7 +119,7 @@ Minor Improvements:
 + **Better DocType Determination:** The docType might be determined by the first N chunks, after which they get added to the queue.
 + **Synced Client:** Client UI would read from current backend state instead of relying on localStorage.
 
-
+<br>
 
 ## Versions
 | Dependency | Version |
