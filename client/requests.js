@@ -420,7 +420,7 @@ async function copyToLocalFolder(file) {
     await writable.write(file);
     await writable.close();
 
-    return uploadDirectory + "/" + file.name;
+    return `./${uploadDirectory.name}/${file.name}`;
 }
 
 async function upload(file) {

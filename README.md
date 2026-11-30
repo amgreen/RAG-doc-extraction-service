@@ -34,9 +34,12 @@ After everything is running, the UI client should open. Use the client to upload
 
 
 ## Key Decisions & Tradeoffs
-more storage of chunks for better user ex, more citable etc
+Overall I focused on creating an application that prioritized the user experience and depth in query answers, over areas like storage efficiency.
+
 ![Architecture Diagram](./ArchitectureDiagramRefined.png)
 (Diagram represents the ideal production system, the prototype does not 100% mirror it)
+
+more storage of chunks for better user ex, more citable etc
 
 
 ## Learning / Tech
@@ -54,14 +57,13 @@ Familiarity with each technology:
 + Redis (learned for this take-home)
 
 ## AI Usage statement
-+ I wrote nearly all the code personally, using AI primarily to ask questions akin to Googling / Stackoverflow / and as a debugging facilitator.
-+ I used AI for a few small snippets and to generate: the frontend ui (with much personal direction, modification, and iteration), sample documents, and the dev debug ui tool (which I then modified).
++ Backend: I wrote nearly all the code personally, using AI primarily to ask questions akin to Googling / Stackoverflow / and as a debugging facilitator.
++ Frontend: I used AI to generate the frontend UI (with much personal direction, modification, and iteration), sample documents, and the dev debug ui tool (which I then modified).
 
 
-## File Size assumptions based on
-Virus Scanning Limit: Files larger than 100 MB cannot be scanned for viruses by Google.
-General File Size Limit (Google?): You can upload individual files up to 5 TB in size, provided you have sufficient storage space in your account.
-postgres TEXT limit is ~1GB
+## File Sizes
+Max File Upload Size: 64GB (for reference the full text of Moby Dick is ~1.4 MB)
+Schema properties: Postgres TEXT limit is ~1GB
 
 ## Future Improvements
 To make production ready:
