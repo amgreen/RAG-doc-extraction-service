@@ -173,6 +173,29 @@ function showEditor(host, item, commit, rename) {
     (rename ? nameInput : descriptionInput).focus();
 }
 
+function updateDropZone() {
+    const drop = $('drop');
+
+    if (!uploadDirectory) {
+        drop.innerHTML = `
+            <strong>Select upload directory</strong>
+            <small>Choose this project's "sandbox" folder</small>
+        `;
+    } else {
+        drop.innerHTML = `
+            <div class="symbol">⇧</div>
+            <strong>Drop documents here</strong>
+            <p>or click to browse</p>
+            <span class="muted">TXT · DOCX · PDF</span>
+        `;
+    }
+
+    $('directoryButton').textContent =
+        uploadDirectory?.name ?? 'Select Upload Directory';
+    $('directoryButton').style.display =
+        uploadDirectory ? '' : "none";
+}
+
 // Sample data ----------------------------------------------------------------
 const sampleFiles = [
     ['Moby Dick', 'mobyDick.txt', 'Book'],
@@ -294,7 +317,25 @@ function bindEvents() {
         const question = $('question').value.trim();
         if (question) busy(event.submitter, () => askQuestion(question));
     };
-    $('drop').onclick = () => $('files').click();
+
+    $('drop').onclick = async () => {
+        if (!uploadDirectory) {
+            await selectUploadDirectory();
+        } else {
+            $('files').click();
+        }
+    };
+
+    $('drop').ondrop = async event => {
+        event.preventDefault();
+
+        if (!uploadDirectory) {
+            notify('Select an upload directory first');
+            return;
+        }
+
+        await uploadFiles(event.dataTransfer.files);
+    };
     $('drop').onkeydown = event => {
         if (event.key === 'Enter' || event.key === ' ') {
             event.preventDefault();
@@ -304,7 +345,6 @@ function bindEvents() {
     $('files').onchange = event => uploadFiles([...event.target.files]);
     $('drop').ondragover = event => { event.preventDefault(); $('drop').classList.add('over'); };
     $('drop').ondragleave = () => $('drop').classList.remove('over');
-    $('drop').ondrop = event => { event.preventDefault(); uploadFiles([...event.dataTransfer.files]); };
     $('sample').onclick = () => busy($('sample'), generateSampleBank);
     $('samplePrev').onclick = () => $('sampleStrip').scrollBy({ left: -320, behavior: 'smooth' });
     $('sampleNext').onclick = () => $('sampleStrip').scrollBy({ left: 320, behavior: 'smooth' });
@@ -325,4 +365,5 @@ function initialize() {
 }
 
 loadTheme();
+updateDropZone();
 initialize();

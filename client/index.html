@@ -106,6 +106,7 @@
             <p>Bring documents into your searchable knowledge space.</p>
             <div class="layout">
                 <div class="panel">
+
                     <div id="drop" class="drop" role="button" tabindex="0">
                         <div class="symbol">⇧</div>
                         <strong>Drop documents here</strong>
@@ -113,7 +114,12 @@
                         <span class="muted">TXT · DOCX · PDF</span>
                     </div>
                     <input id="files" type="file" multiple accept=".txt,.md,.docx,.pdf" hidden>
-                    <p class="muted">Files are sent to your local backend for extraction.</p>
+                    <p class="muted">Files are sent to your local backend for extraction.
+                        <button id="directoryButton" onclick="selectUploadDirectory()">
+                            Select Upload Directory
+                        </button>
+                    </p>
+
                 </div>
                 <div class="panel">
                     <h2>Documents <span id="docCount" class="count">

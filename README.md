@@ -9,13 +9,9 @@ The system supports multiple kinds of documents and allows types and structured 
 This repo was developed and tested using Windows 11, and Git Bash (Git for Windows). In case more detailed version info is required, check the Version section.
 
 
+1. DOCKER: In order to run docker commands and use Redis - make sure you have Docker installed (the Docker engine, such as Docker Desktop) and it is and open / running so containers can be run. On windows this may require wsl to be installed as well. then run: `docker compose?`(TODO: eventually use docker compose)
 
-1. DOCKER: In order to run docker commands and use Redis - make sure you have Docker installed (the Docker engine, such as Docker Desktop) and it is and open / running so containers can be run. On windows this may require wsl to be installed as well.
-Then to install all dependencies - at the repo root run:
-
-`docker compose?`(TODO: eventually use docker compose)
-
-2. run `npm ci` to install all dependencies.
+2. At the repo root, run `npm ci` to install all dependencies.
 
 3. API KEYS: Get a [Pinecone](https://www.pinecone.io/) account and API key. Get an [OpenAI](https://openai.com/) API key as well. Add them to the .env file like so:
 
@@ -32,9 +28,9 @@ And wait until you see several console logs that say
 `_ service running at http://localhost:30XX...`. It can take a few seconds before all the services are running.
 (running from the repo root is required for proper paths in simulated blob storage)
 
-After everything is running, the UI client should open. Use the client to upload documents, schemas, and query your knowledge bank.
+After everything is running, the UI client should open. Use the client to upload documents, schemas, and query your knowledge bank. !IMPORTANT!: Grant this project access for file uploads by selecting the 'sandbox' folder when in the Upload tab.
 
-Make sure the following ports are open: 6379 (Redis), 5432 (PostgreSQL), 3000 (API Gateway), 3030 (Mock Blob Storage), 3000-3005 (microservices)
+* Make sure the following ports are open: 6379 (Redis), 5432 (PostgreSQL), 3000 (API Gateway), 3030 (Mock Blob Storage), 3000-3005 (microservices)
 
 
 ## Key Decisions & Tradeoffs
@@ -47,7 +43,7 @@ more storage of chunks for better user ex, more citable etc
 I logged my hours spent building out this project and it totalled [60+] hours. For fun, here's the breakdown:
 System Design / Planning: 6hr
 Implementation / Dev: 38 hr
-Polish: ?hr
+Polish: ?20hr
 
 Familiarity with each technology:
 + TypeScript (proficient)
@@ -59,7 +55,7 @@ Familiarity with each technology:
 
 ## AI Usage statement
 + I wrote nearly all the code personally, using AI primarily to ask questions akin to Googling / Stackoverflow / and as a debugging facilitator.
-+ I used AI for a few small snippets and to generate: the frontend ui, sample documents, and the dev debug ui tool (which I then modified).
++ I used AI for a few small snippets and to generate: the frontend ui (with much personal direction, modification, and iteration), sample documents, and the dev debug ui tool (which I then modified).
 
 
 ## File Size assumptions based on
@@ -75,6 +71,7 @@ for prod, i would containerize via docker each microservice seperately.
 + Schema Versions & Updating: to gain the ability to update the knowledge bank based on user's schema changes.
 + Load Balancing: with ngrok, nginx, or AWS
 + Durable Operations Queue: before doing any important multi-step action, first add all the steps to a durable queue that can survive crashes / shutdowns. Remove steps from the queue as they are completed. Then if an action stops mid-way, for whatever reason, we can resume the remaining actions. (such as deleting all chunks / embeddings of a document from the various DBs)
++ Job Tracker Service: to keep tabs on your uploads.
 
 Minor improvements:
 + trigger vector db embedding creation off of insertion to knowledge bank.
