@@ -275,7 +275,8 @@ p {
     display: grid;
     grid-template-columns: minmax(220px, .8fr) minmax(300px, 1.2fr);
     gap: 18px;
-    margin-top: 30px
+    margin-top: 30px;
+    align-items: start;
 }
 
 label {
@@ -750,4 +751,21 @@ nav button.guided {
     padding: 0;
     font-size: 18px;
     border-radius: 8px;
+}
+
+input[readonly] {
+    background: var(--surface);
+    color: var(--muted);
+    cursor: default;
+    border-color: transparent;
+    caret-color: transparent;
+    pointer-events: none;
+}
+
+.row:has(.edit-form)> :not(.edit-form) {
+    display: none;
+}
+
+.row:has(.edit-form) .edit-form {
+    width: 100%;
 }

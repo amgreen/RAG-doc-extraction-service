@@ -2,7 +2,7 @@
 const $ = id => document.getElementById(id);
 const enc = encodeURIComponent;
 let state = loadState();
-let selectedSchemaName = null;
+let selectedSchemaId = null;
 let toastTimer;
 let uploading = false;
 
@@ -20,6 +20,7 @@ function save() {
 function notify(message) {
     $('toast').textContent = message;
     $('toast').classList.remove('hidden');
+    console.trace("notify: ", message);
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => $('toast').classList.add('hidden'), 5000);
 }
@@ -42,129 +43,6 @@ async function busy(button, action) {
     finally { if (button) button.disabled = false; }
 }
 
-// HTTP requests --------------------------------------------------------------
-async function readResponse(response) {
-    const raw = await response.text();
-    let data;
-    try { data = JSON.parse(raw); } catch { data = raw; }
-    if (!response.ok) {
-        throw new Error(`${response.status}: ${typeof data === 'string' ? data : data?.error || JSON.stringify(data)}`);
-    }
-    return data;
-}
-async function api(path, method = 'GET', body, base = API) {
-    const response = await fetch(base + path, {
-        method,
-        headers: body === undefined ? {} : { 'Content-Type': 'application/json' },
-        body: body === undefined ? undefined : JSON.stringify(body)
-    });
-    return readResponse(response);
-}
-function schemaPath(schema) { return '/schemas/' + enc(schema.name); }
-function propertyPath(schema, property) { return schemaPath(schema) + '/' + enc(property.name); }
-function selectedSchema() { return state.schemas.find(schema => schema.name === selectedSchemaName); }
-function refresh() { save(); render(); }
-
-// Schema operations ----------------------------------------------------------
-async function createSchema(name, description) {
-    const data = await api('/schemas', 'POST', { docType: name, description });
-    const schema = { name, description, properties: [], id: data?.id };
-    state.schemas.push(schema);
-    selectedSchemaName = name;
-    refresh();
-    return schema;
-}
-async function updateSchema(schema, name, description) {
-    await api(schemaPath(schema), 'PUT', { docType: name, description });
-    schema.name = name;
-    schema.description = description;
-    selectedSchemaName = name;
-    refresh();
-    notify('Schema updated');
-}
-async function deleteSchema(schema) {
-    if (!confirm('Delete ' + schema.name + '?')) return;
-    await api(schemaPath(schema), 'DELETE');
-    state.schemas = state.schemas.filter(item => item !== schema);
-    if (selectedSchemaName === schema.name) selectedSchemaName = null;
-    refresh();
-    notify('Schema deleted');
-}
-async function addProperty(schema, name, description) {
-    await api(schemaPath(schema), 'POST', { propertyName: name, propertyDescription: description });
-    schema.properties.push({ name, description });
-    refresh();
-}
-async function updateProperty(schema, property, description) {
-    await api(propertyPath(schema, property), 'PUT', { propertyDescription: description });
-    property.description = description;
-    refresh();
-    notify('Property updated');
-}
-async function deleteProperty(schema, property) {
-    await api(propertyPath(schema, property), 'DELETE');
-    schema.properties = schema.properties.filter(item => item !== property);
-    refresh();
-    notify('Property deleted');
-}
-
-// Document operations --------------------------------------------------------
-function recordUpload(name, size, data) {
-    state.docs.push({ name, size, id: data?.id ?? data?.docId, status: UPLOADED_STATUS });
-    refresh();
-    notify(name + ' uploaded');
-}
-async function upload(file) {
-    const extension = file.name.split('.').pop().toLowerCase();
-    if (!SUPPORTED_EXTENSIONS.includes(extension)) throw new Error('Unsupported file: ' + file.name);
-    const form = new FormData();
-    form.append('file', file);
-    const response = await fetch(BLOB + '/upload-browser', { method: 'POST', body: form });
-    recordUpload(file.name, file.size, await readResponse(response));
-}
-async function uploadSample(filename) {
-    const data = await api('/upload', 'POST', { sourceFile: SAMPLE_PATH + filename, presignedUrl: BLOB_PATH }, BLOB);
-    recordUpload(filename, null, data);
-}
-async function deleteDocument(doc) {
-    if (!confirm('Delete ' + doc.name + '?')) return;
-    await api('/doc/' + enc(doc.id), 'DELETE');
-    state.docs = state.docs.filter(item => item !== doc);
-    refresh();
-    notify('Document deleted');
-}
-async function uploadFiles(files) {
-    if (uploading) return;
-    uploading = true;
-    $('drop').classList.add('over');
-    try {
-        for (const file of files) {
-            try { await upload(file); } catch (error) { notify(error.message); }
-        }
-    } finally {
-        uploading = false;
-        $('drop').classList.remove('over');
-        $('files').value = '';
-    }
-}
-
-// Query operations -----------------------------------------------------------
-function currentChat() { return state.chats.find(chat => chat.id === state.active); }
-async function askQuestion(question) {
-    const chat = currentChat();
-    chat.messages.push({ role: 'user', text: question });
-    $('question').value = '';
-    save();
-    renderChat();
-    try {
-        const response = await api('/query/', 'POST', { query: question });
-        const text = typeof response === 'string' ? response : typeof response?.answer === 'string' ? response.answer : JSON.stringify(response, null, 2);
-        chat.messages.push({ role: 'assistant', text });
-    } catch (error) { chat.messages.push({ role: 'error', text: error.message }); }
-    save();
-    renderChat();
-}
-
 // Rendering ------------------------------------------------------------------
 function render() {
     $('schemaCount').textContent = state.schemas.length;
@@ -179,9 +57,9 @@ function renderSchemas() {
     const container = $('schemas');
     container.replaceChildren();
     for (const schema of state.schemas) {
-        const item = element('div', null, 'item' + (selectedSchemaName === schema.name ? ' selected' : ''));
+        const item = element('div', null, 'item' + (selectedSchemaId === schema.id ? ' selected' : ''));
         const row = element('div', null, 'row');
-        row.append(button(schema.name, () => { selectedSchemaName = schema.name; render(); }, 'grow'), button('×', () => deleteSchema(schema), 'danger'));
+        row.append(button(schema.name, () => { selectedSchemaId = schema.id; render(); }, 'grow'), button('×', () => deleteSchema(schema), 'danger'));
         item.append(row, element('small', schema.description));
         container.append(item);
     }
@@ -219,7 +97,20 @@ function renderProperties() {
     for (const property of schema.properties) {
         const item = element('div', null, 'item');
         const row = element('div', null, 'row');
-        row.append(element('strong', property.name, 'grow'), button('Edit', () => showEditor(item, property, (_, description) => updateProperty(schema, property, description), false)), button('×', () => deleteProperty(schema, property), 'danger'));
+        const editButton = button('', () => {
+            showEditor(
+                row,
+                property,
+                (_, description) => updateProperty(schema, property, description),
+                false
+            );
+        });
+
+        editButton.innerHTML = '<span class="edit-icon">&#x270F;</span>';
+        editButton.title = 'Edit property';
+
+        row.append(element('strong', property.name, 'grow'), editButton, button('×', () => deleteProperty(schema, property), 'danger'));
+
         item.append(row, element('small', property.description));
         $('props').append(item);
     }
@@ -255,12 +146,13 @@ function showEditor(host, item, commit, rename) {
     nameInput.value = item.name;
     nameInput.required = true;
     nameInput.readOnly = !rename;
+    nameInput.tabIndex = -1;
     nameInput.setAttribute('aria-label', 'Name');
     descriptionInput.value = item.description;
     descriptionInput.required = true;
     descriptionInput.setAttribute('aria-label', 'Description');
     const saveButton = element('button', 'Save changes', 'primary');
-    form.append(element('label', rename ? 'Name' : 'Name (fixed by API)'), nameInput, element('label', 'Description'), descriptionInput, saveButton, button('Cancel', () => {
+    form.append(element('label', rename ? 'Name' : 'Name - Readonly'), nameInput, element('label', 'Description'), descriptionInput, saveButton, button('Cancel', () => {
         form.remove();
 
         if (host.id === 'schemaEdit') {
