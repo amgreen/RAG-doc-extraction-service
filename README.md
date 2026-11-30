@@ -5,17 +5,22 @@
 This is a microservice architecture that ingests documents and turns them into structured, queryable knowledge.
 The system supports multiple kinds of documents and allows types and structured outputs to be defined ahead of time rather than hard-coded into the application.
 
-![Knowledge Bank Screenshot](./ScreenshotOfUI.png)
+![Knowledge Bank Screenshot](./ScreenshotOfUI2.png)
 
 ## Set-up
 This repo was developed and tested using Windows 11, and Git Bash (Git for Windows). In case more detailed version info is required, check the Version section.
 
+1. Install and run Docker Desktop
+    + In order to run docker commands and use Redis/Postgres - make sure you have Docker installed (the Docker engine, such as Docker Desktop) and it is and open / running so containers can be run. On windows this may require wsl to be installed as well.
 
-1. DOCKER: In order to run docker commands and use Redis - make sure you have Docker installed (the Docker engine, such as Docker Desktop) and it is and open / running so containers can be run. On windows this may require wsl to be installed as well. then run: `docker compose?`(TODO: eventually use docker compose)
+2. Install Git for Windows and open **Git Bash** 
+    + This is needed for some of the npm scripts since Git Bash automatically adds its Unix utilities to the terminal's `PATH`.
+    + ![Git Bash Screenshot](./ScreenshotOfGitBash.png)
 
-2. At the repo root, run `npm ci` to install all dependencies.
+3. At the repo root, run `npm ci` to install all dependencies.
 
-3. API KEYS: Get a [Pinecone](https://www.pinecone.io/) account and API key. Get an [OpenAI](https://openai.com/) API key as well. Add them to the .env file like so:
+4. Get OpenAI + Pinecone API Keys 
+    + Get a [Pinecone](https://www.pinecone.io/) account and API key. Get an [OpenAI](https://openai.com/) API key as well. Add them to the .env file like so:
 
 ```
 OPENAI_API_KEY = "...add API key here..."   
@@ -26,13 +31,18 @@ PINECONE_API_KEY = "...add API key here..."
 Run from repo root: 
 `npm start`
 
-And wait until you see several console logs that say 
-`_ service running at http://localhost:30XX...`. It can take a few seconds before all the services are running.
-(running from the repo root is required for proper paths in simulated blob storage)
+After everything is running, the UI client should open. Use the client to upload documents, schemas, and query your knowledge bank. !IMPORTANT!: Grant this project access for file uploads by selecting the 'sandbox' folder when in the Upload tab. (running from the repo root is required for proper paths in simulated blob storage)
 
-After everything is running, the UI client should open. Use the client to upload documents, schemas, and query your knowledge bank. !IMPORTANT!: Grant this project access for file uploads by selecting the 'sandbox' folder when in the Upload tab.
+in the console logs it should say `_ service running at http://localhost:30XX...`. It can take a few seconds before all the services are running.
 
 * Make sure the following ports are open: 6379 (Redis), 5432 (PostgreSQL), 3000 (API Gateway), 3030 (Mock Blob Storage), 3000-3005 (microservices)
+
+
+
+## Notes
+The startup script initializes Redis, PostgreSQL, Pinecone, and local blob storage, launches the backend microservices and workers, and opens the frontend in the default browser.
+
+Startup resets local database and storage state.
 
 
 ## Key Decisions & Tradeoffs
@@ -46,9 +56,9 @@ more storage of chunks for better user ex, more citable etc
 
 ## Learning / Tech
 I logged my hours spent building out this project and it totalled [60+] hours. For fun, here's the breakdown:
-System Design / Planning: 6hr
-Implementation / Dev: 38 hr
-Polish: ?20hr
+- System Design / Planning: 6hr
+- Implementation / Dev: 38 hr
+- Polish: ?20hr
 
 Familiarity with each technology:
 + TypeScript (proficient)
@@ -64,8 +74,8 @@ Familiarity with each technology:
 
 
 ## File Sizes
-Max File Upload Size: 64GB (for reference the full text of Moby Dick is ~1.4 MB)
-Schema properties: Postgres TEXT limit is ~1GB
++ Max File Upload Size: 64GB (for reference the full text of Moby Dick is ~1.4 MB)
++ Schema properties: Postgres TEXT limit is ~1GB
 
 ## Future Improvements
 To make production ready:
@@ -85,9 +95,9 @@ Minor improvements:
 + client UI reads from current backend state instead of relying on localStorage.
 
 ## Versions
-Node.js	(v24.21.0)
-npm	(11.19.0)
-git (2.47.1.windows.1)
-Docker	(version 29.9.2, build a82e528)
-    Postgres (17.11-1.pgdg13+2)
-    Redis (7.4.12)
++ Node.js	(v24.21.0)
++ npm	(11.19.0)
++ git (2.47.1.windows.1)
++ Docker	(version 29.9.2, build a82e528)
+    + Postgres (17.11-1.pgdg13+2)
+    + Redis (7.4.12)
