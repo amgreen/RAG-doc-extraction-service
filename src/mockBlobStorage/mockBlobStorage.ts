@@ -5,7 +5,7 @@
 import path from 'path';
 import cors from "cors";
 import express, { Request, Response } from 'express';
-import { deleteDoc, getDocFilepath, newDocumentUploaded, updateDocHash } from '../utils/postgresCommon';
+import { deleteDoc, docDuplicateExists, getDocFilepath, newDocumentUploaded, updateDocHash } from '../utils/postgresCommon';
 import { copyFile, rm } from 'fs/promises';
 import { ensureOneItem, hashStream } from '../utils/common';
 import { createReadStream } from 'fs';
@@ -49,13 +49,23 @@ async function upload(sourceFilePath: string, presignedUrl: string, res: Respons
 
   const cleanFilePath = sanitize(sourceFilePath);
   const newDestPath = path.join(presignedUrl, path.basename(cleanFilePath));
+
+  // Check for duplicate
+  const docHash = await hashStream(createReadStream(cleanFilePath));
+  if (await docDuplicateExists(docHash)) {
+    res.status(400).json(`duplicate document (${cleanFilePath}) already submitted.`);
+    console.log(`duplicate document (${cleanFilePath}) already submitted.`);
+    return undefined;
+  }
+
+  // "upload" to blob storage.
   await copyFile(cleanFilePath, newDestPath);
 
   // TODO: Future Improvements - Document Validation 
   // After upload a message would be added to a queue. Then workers would validate various aspects of the doc to ensure it's well-formed and not malicious etc.
   // However, for now we shortcut that validation and tell docService we have a doc ready for processing.
   const docId = await newDocumentUploaded(newDestPath);
-  await updateDocHash(docId, await hashStream(createReadStream(newDestPath)));
+  await updateDocHash(docId, docHash);
   res.status(200).json({ message: `[${cleanFilePath}] copied to: ${newDestPath} ---> docId: ${docId}`, docId: docId });
 
   return docId;

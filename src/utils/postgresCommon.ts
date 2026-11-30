@@ -150,6 +150,21 @@ export async function doesDocExist(docId: string): Promise<boolean> {
 }
 
 /** 
+ * Is there a duplicate of the document in the database already (based on hash).
+ */
+export async function docDuplicateExists(docHash: string): Promise<boolean> {
+    const result = await connection.query(
+        `SELECT EXISTS (
+        SELECT 1 FROM doc_metadata
+        WHERE doc_hash = $1
+    ) AS exists`,
+        [docHash]
+    );
+
+    return result.rows[0].exists;
+}
+
+/** 
  * Updates the 'status' field in doc_metadata (postgres).
  */
 export async function updateDocStatus(docId: string, newStatus: DocumentStatus): Promise<QueryResult | undefined> {
