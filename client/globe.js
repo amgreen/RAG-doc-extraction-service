@@ -9,19 +9,46 @@ function startGlobe(getDocumentCount) {
     const theme = getComputedStyle(document.documentElement);
     const color = name => theme.getPropertyValue(name).trim();
     const opacity = name => Number(color(name));
-    const palette = {
-        halftone: color('--halftone'),
-        globe: color('--globe'),
-        document: color('--document'),
-        halftoneOpacity: opacity('--halftone-opacity'),
-        halftoneHoverOpacity: opacity('--halftone-hover-opacity'),
-        globeOpacity: opacity('--globe-opacity'),
-        documentOpacity: opacity('--document-opacity')
-    };
+    let palette = readPalette();
+
+    function readPalette() {
+        const theme = getComputedStyle(document.documentElement);
+        const color = name => theme.getPropertyValue(name).trim();
+        const opacity = name => Number(color(name));
+
+        return {
+            halftone: color('--halftone'),
+            globe: color('--globe'),
+            document: color('--document'),
+            halftoneOpacity: opacity('--halftone-opacity'),
+            halftoneHoverOpacity: opacity('--halftone-hover-opacity'),
+            globeOpacity: opacity('--globe-opacity'),
+            documentOpacity: opacity('--document-opacity')
+        };
+    }
+    window.addEventListener('themechange', () => {
+        palette = readPalette();
+    });
+
     const DOCUMENT_WIDTH = 8;
     const DOCUMENT_HEIGHT = 9;
     const TAU = Math.PI * 2;
     let width, height;
+
+    function updateGlobePalette() {
+        theme = getComputedStyle(document.documentElement);
+        color = name => theme.getPropertyValue(name).trim();
+        opacity = name => Number(color(name));
+        palette = {
+            halftone: color('--halftone'),
+            globe: color('--globe'),
+            document: color('--document'),
+            halftoneOpacity: opacity('--halftone-opacity'),
+            halftoneHoverOpacity: opacity('--halftone-hover-opacity'),
+            globeOpacity: opacity('--globe-opacity'),
+            documentOpacity: opacity('--document-opacity')
+        };
+    }
 
     function resize() {
         width = innerWidth;
@@ -33,6 +60,7 @@ function startGlobe(getDocumentCount) {
             canvas.getContext('2d').setTransform(scale, 0, 0, scale, 0, 0);
         }
     }
+
     function drawHalftone() {
         tone.clearRect(0, 0, width, height);
         for (let y = 0; y < height; y += 9) {
@@ -46,6 +74,7 @@ function startGlobe(getDocumentCount) {
             }
         }
     }
+
     function drawGlobe(time) {
         globe.clearRect(0, 0, width, height);
         const radius = Math.min(width * 0.29, height * 0.34, 310);
@@ -97,6 +126,7 @@ function startGlobe(getDocumentCount) {
             globe.restore();
         }
     }
+
     function draw(milliseconds) {
         drawHalftone();
         drawGlobe(milliseconds / 1000);

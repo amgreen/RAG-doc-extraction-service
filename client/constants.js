@@ -6,3 +6,4 @@ const BLOB_PATH = './src/mockBlobStorage/files/';
 const SUPPORTED_EXTENSIONS = ['txt', 'md', 'docx', 'pdf'];
 const MODES = ['schema', 'upload', 'query'];
 const UPLOADED_STATUS = 'Uploaded · processing not verified';
+const THEME_KEY = "ui-theme";

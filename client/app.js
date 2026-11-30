@@ -390,4 +390,19 @@ function initialize() {
     health();
     setInterval(health, 30000);
 }
+
+
+function setTheme(theme) {
+    localStorage.setItem(THEME_KEY, theme);
+    document.documentElement.dataset.theme = theme;
+
+    window.dispatchEvent(new Event('themechange'));
+}
+
+function loadTheme() {
+    const theme = localStorage.getItem(THEME_KEY) || "green";
+    document.documentElement.dataset.theme = theme;
+}
+
+loadTheme();
 initialize();
