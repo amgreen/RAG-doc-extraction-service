@@ -12,7 +12,7 @@ const client = new OpenAI(
 );
 
 // For Testing:
-const USE_MOCK = !MOCK_AI_CALLS;
+const USE_MOCK = MOCK_AI_CALLS;
 
 
 /**
