@@ -73,6 +73,20 @@ Overall I focused on creating an application that prioritized the user experienc
 more storage of chunks for better user ex, more citable etc
 the main things to notice are (text excerpts are kept in order to provide more elucidation/specific detial/sourcing to the user with the answer)
 
+preserves source material: Richer answers, contextual evidence, traceability
+
+more structured schema definition to avoid hallucination of answers, spillover, blurring, or non-answers. constraining the chaos. at first I planned to use schemas that were just single files the users could write (like prompts)
+
+async ingestion of chunks. good: non-blocker, scalable, can handle larger files. tradeoff: complexity of intermediate states and failure modes.
+
+user usability / ex, more rich answers. Tradeoff - lots of chunks/data/embeddings in various dbs. so requires a decent amount of synchronization
+
+Benefits of system:
+(and what I built that supports them)
+Scalable system: microservice architecture, service registry, scalable number of workers or microservices
+Large Files: streaming, chunking, async message queue + workers processing
+Rich knowledge: original text excerpts kept
+
 
 <br>
 
@@ -93,7 +107,7 @@ Familiarity with each technology:
 
 <br>
 
-## AI Usage statement
+## AI Usage Statement
 + **Backend:** I wrote nearly all the code personally, using AI primarily to ask questions akin to Googling / Stackoverflow / and as a debugging facilitator.
 + **Frontend:** I used AI to generate the frontend UI (with much personal direction, modification, and iteration), sample documents, and the dev debug ui tool (which I then modified).
 
@@ -110,6 +124,7 @@ For Production-Ready:
 - [ ] **Load Balancing:** With ngrok, nginx, or AWS
 - [ ] **Durable Operations Queue:** Before doing any important multi-step action, first we'd add all the steps to a durable queue that can survive crashes / shutdowns. We'd remove 'steps' from the queue as they are completed. Then if an action stops mid-way, for whatever reason, we'd be able to resume the remaining actions. (such as if we crashed in the middle of deleting all chunks / embeddings of a document from the various DBs)
 - [ ] **Job Tracker Service:** To keep tabs on your uploads.
+- [ ] **Caching Layer:** Cache & replicate the vector db for quicker reads, since our system would be read-heavy.
 
 Minor Improvements:
 - [ ] **More DB Event Triggers:** Such as triggering the vector db embedding creation off of insertion to knowledge bank.
@@ -117,6 +132,15 @@ Minor Improvements:
 - [ ] **More Media Types:** Such as extracting images too.
 - [ ] **Better DocType Determination:** The docType might be determined by the first N chunks, after which they get added to the queue.
 - [ ] **Synced Client:** Client UI would read from current backend state instead of relying on localStorage.
+- [ ] **Schema Size Limits:** Define max schema / property sizes based on total model context size limits.
+
+
+<br>
+
+
+## Testing
+Testing strategy in `testing.ts`.
+
 
 <br>
 
@@ -127,12 +151,14 @@ Minor Improvements:
 
 <br>
 
+
 ## Versions
 | Dependency | Version |
 |------------|---------|
 | Node.js | *v24.21.0* |
 | npm | *11.19.0* |
 | Git | *2.47.1.windows.1* |
+| Git Bash | *5.3.9(1)-release (x86_64-pc-linux-gnu)* |
 | Docker | *29.9.2 (build a82e528)* |
 | Postgres | *17.11-1.pgdg13+2* |
 | Redis | *7.4.12* |
