@@ -17,7 +17,7 @@ const port = 3002;
 const FILE_UPLOAD_MAX_SIZE = 64 * 1024 * 1024 * 1024; //64 GB
 
 const DEV_TESTING_CHUNK_LIMIT = 3;
-const DEV_MODE = false;
+const DEV_MODE = false; // If DEV_MODE is true here, use the chunk limit.
 
 
 // Adjacent components to this service:

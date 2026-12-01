@@ -7,7 +7,7 @@ import { discoverService } from './serviceRegistry';
 import { DOC_DELETION_SERVICE_NAME, DOC_SERVICE_NAME, JOB_TRACKER_SERVICE_NAME, QUERY_SERVICE_NAME, SCHEMA_SERVICE_NAME } from './utils/Constants';
 const app = express();
 const port = 3000;
-const DEV_MODE = true;
+const DEV_MODE = true; // If DEV_MODE is true here, use CORS. Allows the UI to work for local development.
 
 const limiter = rateLimit({
   windowMs: 60 * 1000, // 1 minute

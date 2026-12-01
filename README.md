@@ -65,27 +65,16 @@ Make sure the following ports are open: 6379 (Redis), 5432 (PostgreSQL), 3000 (A
 
 
 ## Key Decisions & Tradeoffs
-Overall I focused on creating an application that prioritized the user experience and depth in query answers, over storage space.
-
 ![Architecture Diagram](./ArchitectureDiagramRefined.png)
 *Diagram represents the ideal production system, the prototype does not 100% mirror it.*
 
-more storage of chunks for better user ex, more citable etc
-the main things to notice are (text excerpts are kept in order to provide more elucidation/specific detial/sourcing to the user with the answer)
+This system was designed to prioritize user experience, query answer richness, and production scalability over storage efficiency. On a high-level, the system ingests documents, streams them and creates chunks, which are then processed based on the user's schema for that document type and turned into embeddings that can be queried.
 
-preserves source material: Richer answers, contextual evidence, traceability
+As a user, I feel more confident in answers that cite real passages from source texts. So, in order to reference concrete details from the ingested documents, I chose to keep the original text excerpts alongside the structured outputs. The structured outputs essentially act as knowledge one layer above (such as summaries or distillments of aspects of the documents). 
 
-more structured schema definition to avoid hallucination of answers, spillover, blurring, or non-answers. constraining the chaos. at first I planned to use schemas that were just single files the users could write (like prompts)
+During the course of this project, my idea for the user-defined output schema changed from free-form prompts to rigid key-value property pairs. I chose this direction to better constrain LLM outputs, improve extraction consistency, and reduce hallucinations.
 
-async ingestion of chunks. good: non-blocker, scalable, can handle larger files. tradeoff: complexity of intermediate states and failure modes.
-
-user usability / ex, more rich answers. Tradeoff - lots of chunks/data/embeddings in various dbs. so requires a decent amount of synchronization
-
-Benefits of system:
-(and what I built that supports them)
-Scalable system: microservice architecture, service registry, scalable number of workers or microservices
-Large Files: streaming, chunking, async message queue + workers processing
-Rich knowledge: original text excerpts kept
+The microservice architecture, message queues, and independently scalable workers establish a foundation for production-scale workloads. Streaming, chunking, and asynchronous ingestion enable large document processing without blocking user-facing operations. However, these choices also raise the complexity around synchronizing multiple data stores, managing intermediate states, coordinating system components, and more complicated failure modes. That being said, I think these tradeoffs are worth it because of the goal of building a potentially enterprise-grade knowledge bank system. To do so, and have it create extreme value for customers, it needs to lead with a best-in-class user experience that can handle a any amount of documents at any size - regardless of the increased storage and resources it takes. 
 
 
 <br>

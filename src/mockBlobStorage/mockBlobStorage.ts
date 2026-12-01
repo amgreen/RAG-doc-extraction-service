@@ -13,7 +13,7 @@ import { registerService } from '../serviceRegistry';
 import { BLOB_STORAGE } from '../utils/Constants';
 const app = express();
 const port = 3030;
-const DEV_MODE = true;
+const DEV_MODE = true; // If DEV_MODE is true here, use CORS. Allows the UI to work for local development.
 
 if (DEV_MODE) {
   app.use(cors());

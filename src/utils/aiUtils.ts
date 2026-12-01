@@ -4,6 +4,7 @@ import OpenAI from "openai";
 import { TextChunk } from "../types/ITextChunk";
 import { Schema } from "../types/ISchema";
 import { DocumentSearchMatch } from "@pinecone-database/pinecone";
+import { MOCK_AI_CALLS } from "./Constants";
 
 const DEFAULT_DOCTYPE = "default";
 const client = new OpenAI(
@@ -11,7 +12,7 @@ const client = new OpenAI(
 );
 
 // For Testing:
-const USE_MOCK = true;
+const USE_MOCK = !MOCK_AI_CALLS;
 
 
 /**
