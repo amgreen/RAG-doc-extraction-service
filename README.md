@@ -12,7 +12,7 @@ The system supports multiple kinds of documents and allows types and structured 
 
 
 ## Setup
-This repo was developed and tested using Windows 11, and Git Bash (Git for Windows). If seeing issues, check the [Versions](#versions) section.
+This repo was developed and tested using Windows 11, Git Bash (Git for Windows), and Edge. If seeing issues, check the [Versions](#versions) section.
 
 1. **Install and run [Docker Desktop](https://www.docker.com/products/docker-desktop/)**
     + To run docker commands and use Redis/Postgres, install Docker (the Docker engine, such as Docker Desktop) open it so containers can be run. On windows this may require you to install wsl (Windows Subsystem for Linux) too.
@@ -52,11 +52,13 @@ The startup script initializes Redis, PostgreSQL, Pinecone, and local blob stora
  Grant this project access for file uploads by **selecting the 'sandbox' folder** when in the Upload tab.<br> 
  *(running from the repo root is required for proper paths in simulated blob storage)*
 
->[!NOTE] 
+>[!WARNING] 
 Startup resets local database and storage state.
+Use dedicated development resources and API credentials.
+Do not connect this prototype to existing production data.
 
 >[!NOTE] 
-Make sure the following ports are open: 6379 (Redis), 5432 (PostgreSQL), 3000 (API Gateway), 3030 (Mock Blob Storage), 3000-3005 (microservices)
+Make sure the following ports are available: 6379 (Redis), 5432 (PostgreSQL), 3000 (API Gateway), 3030 (Mock Blob Storage), 3000-3005 (microservices)
 <br>
 
 
@@ -74,17 +76,17 @@ As a user, I feel more confident in answers that cite real passages from source 
 
 During the course of this project, my idea for the user-defined output schema changed from free-form prompts to rigid key-value property pairs. I chose this direction to better constrain LLM outputs, improve extraction consistency, and reduce hallucinations.
 
-The microservice architecture, message queues, and independently scalable workers establish a foundation for production-scale workloads. Streaming, chunking, and asynchronous ingestion enable large document processing without blocking user-facing operations. However, these choices also raise the complexity around synchronizing multiple data stores, managing intermediate states, coordinating system components, and more complicated failure modes. That being said, I think these tradeoffs are worth it because of the goal of building a potentially enterprise-grade knowledge bank system. To do so, and have it create extreme value for customers, it needs to lead with a best-in-class user experience that can handle a any amount of documents at any size - regardless of the increased storage and resources it takes. 
+The microservice architecture, message queues, and independently scalable workers establish a foundation for production-scale workloads. Streaming, chunking, and asynchronous ingestion enable large document processing without blocking user-facing operations. However, these choices also raise the complexity around synchronizing multiple data stores, managing intermediate states, coordinating system components, and more complicated failure modes. That being said, I think these tradeoffs are worth it because of the goal of building a potentially enterprise-grade knowledge bank system. To do so, and have it create value for customers, it needs to lead with a great user experience that can support increasingly large documents and knowledge bases - regardless of the increased storage and resources it takes. 
 
 
 <br>
 
 
-## Learning / Tech
-I logged my hours spent building out this project and it totalled ***[60+] hours***. For fun, here's the breakdown:
-- **System Design / Planning:** *6hr*
+## Development & Learning
+I logged my time over the two months spent building out this project, totaling ***65.5 hours*** of active development. Here's the breakdown:
+- **System Design / Planning:** *6 hr*
 - **Implementation / Dev:** *38 hr*
-- **Polish:** *?20hr*
+- **Refinement / Polish:** *21.5 hr*
 
 Familiarity with each technology:
 + TypeScript ( proficient )
@@ -105,12 +107,12 @@ Familiarity with each technology:
 
 
 ## Future Improvements
-For Production-Ready:
+Production Readiness:
 - [ ] **Better Isolation:** Containerize each microservice seperately via docker.
-- [ ] **Use FastCDC During Chunking:** FastCDC is special way of hashing allows document chunks to often settle on the same boundaries which makes chunk duplication checks possible. Otherwise you can't determine repeatable chunk boundaries, and one letter change can alter all subsequent chunk hashes in a doc.
+- [ ] **Use FastCDC During Chunking:** FastCDC is special chunking algorithm using hashing that allows document chunks to often settle on the same boundaries which makes chunk duplication checks possible. Otherwise you can't reliably determine repeatable chunk boundaries, and one letter change can alter all subsequent chunk hashes in a doc.
 - [ ] **Document Validation + Normalization:** Currently we just process the uploaded document, in production we'd validate the document before processing it (check for viruses / malformed / malicious files). Normalization (removing whitespace, messy inputs, etc) would then occur while streaming it into chunks.
 - [ ] **Schema Versions & Updating:** We'd add version numbers to gain the ability to update the knowledge bank based on any user's schema changes.
-- [ ] **Load Balancing:** With ngrok, nginx, or AWS
+- [ ] **Load Balancing:** With nginx, or AWS
 - [ ] **Durable Operations Queue:** Before doing any important multi-step action, first we'd add all the steps to a durable queue that can survive crashes / shutdowns. We'd remove 'steps' from the queue as they are completed. Then if an action stops mid-way, for whatever reason, we'd be able to resume the remaining actions. (such as if we crashed in the middle of deleting all chunks / embeddings of a document from the various DBs)
 - [ ] **Job Tracker Service:** To keep tabs on your uploads.
 - [ ] **Caching Layer:** Cache & replicate the vector db for quicker reads, since our system would be read-heavy.
@@ -128,12 +130,13 @@ Minor Improvements:
 
 
 ## Testing
-Testing strategy in `testing.ts`.
+The testing strategy is documented in `testing.ts`. It covers end-to-end workflows, API correctness, resilience, concurrency, malicious inputs, scalability, and anticipated future scenarios.
 
 
 <br>
 
-## File Sizes
+## File Sizes & Types
++ Supported file types: .txt, .md, .pdf, .docx
 + Max File Upload Size: 64GB (for reference the full text of Moby Dick is ~1.4 MB)
 + Schema properties: Postgres TEXT limit is ~1GB
 
