@@ -116,6 +116,7 @@ Production Readiness:
 - [ ] **Durable Operations Queue:** Before doing any important multi-step action, first we'd add all the steps to a durable queue that can survive crashes / shutdowns. We'd remove 'steps' from the queue as they are completed. Then if an action stops mid-way, for whatever reason, we'd be able to resume the remaining actions. (such as if we crashed in the middle of deleting all chunks / embeddings of a document from the various DBs)
 - [ ] **Job Tracker Service:** To keep tabs on your uploads.
 - [ ] **Caching Layer:** Cache & replicate the vector db for quicker reads, since our system would be read-heavy.
+- [ ] **ML Evaluations:** Analytics on how the ML systems are performing, so we can improve their accuracy etc. (such as how often the Decisions API gets the right doc type)
 
 Minor Improvements:
 - [ ] **More DB Event Triggers:** Such as triggering the vector db embedding creation off of insertion to knowledge bank.
