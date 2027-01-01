@@ -92,9 +92,9 @@ Familiarity with each technology:
 + TypeScript ( proficient )
 + Node.js ( proficient )
 + Express( familiar ) 
-+ Postgres ( learned for this take-home )
-+ Pinecone ( learned for this take-home )
-+ Redis ( learned for this take-home )
++ Postgres ( learned for this project )
++ Pinecone ( learned for this project )
++ Redis ( learned for this project )
 
 <br>
 
